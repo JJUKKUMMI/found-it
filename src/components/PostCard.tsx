@@ -12,7 +12,7 @@ export default function PostCard({ post }: { post: Post }) {
       <div className="post-card__body">
         <div className="post-card__meta">
           <Badge type={post.type} />
-          <span className="post-card__status">{statusLabel(post.type)}</span>
+          <span className="post-card__status">{statusLabel(post.type, post.storageType)}</span>
         </div>
         <p className="post-card__title">{post.title}</p>
         <p className="post-card__info">

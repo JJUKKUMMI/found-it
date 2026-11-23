@@ -4,6 +4,7 @@
  */
 import { mockPosts } from '../data/mockPosts';
 import type { Category, Post, PostType } from '../types/post';
+import type { StorageType } from '../types/postForm';
 import { getImageUrl } from './posts';
 import { supabase } from './supabase';
 
@@ -19,6 +20,7 @@ interface PostRow {
   lng: number | null;
   place_name: string | null;
   place_detail: string | null;
+  storage_type: StorageType | null;
   created_at: string;
 }
 
@@ -33,6 +35,7 @@ function toPost(row: PostRow): Post {
     place: row.place_detail || row.place_name || '위치 정보 없음',
     date: row.event_date ?? row.created_at.slice(0, 10),
     createdAt: row.created_at,
+    storageType: row.storage_type,
     imageUrl: firstImage ? getImageUrl(firstImage) : undefined,
     location: row.lat != null && row.lng != null ? { lat: row.lat, lng: row.lng } : undefined,
   };
@@ -44,7 +47,7 @@ export async function fetchActivePosts(): Promise<Post[]> {
 
   const { data, error } = await supabase
     .from('active_posts')
-    .select('id, type, title, item_name, category, event_date, image_paths, lat, lng, place_name, place_detail, created_at')
+    .select('id, type, title, item_name, category, event_date, image_paths, lat, lng, place_name, place_detail, storage_type, created_at')
     .order('created_at', { ascending: false });
 
   if (error) throw error;

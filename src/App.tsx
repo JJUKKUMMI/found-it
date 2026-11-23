@@ -5,6 +5,7 @@ import FoundRegisterPage from './pages/FoundRegisterPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
+import PostDetailPage from './pages/PostDetailPage';
 import SignupPage from './pages/SignupPage';
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
       <Header />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/posts/:id" element={<PostDetailPage />} />
         <Route
           path="/found/new"
           element={
