@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import './Header.css';
 
 const menus = [
@@ -9,6 +10,8 @@ const menus = [
 ];
 
 export default function Header() {
+  const { user } = useAuth();
+
   return (
     <header className="header">
       <nav className="nav">
@@ -24,7 +27,11 @@ export default function Header() {
           ))}
         </ul>
 
-        <Link to="/login" className="nav__button">로그인</Link>
+        {user ? (
+          <Link to="/mypage" className="nav__button">마이페이지</Link>
+        ) : (
+          <Link to="/login" className="nav__button">로그인</Link>
+        )}
       </nav>
     </header>
   );
