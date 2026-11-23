@@ -129,6 +129,10 @@
 }
 
 /* ----- 하단 버튼 ----- */
+.register__submit-error {
+  text-align: right;
+}
+
 .register__actions {
   display: flex;
   justify-content: flex-end;
