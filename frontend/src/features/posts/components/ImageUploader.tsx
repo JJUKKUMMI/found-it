@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MAX_IMAGE_SIZE_MB, MAX_IMAGES } from '../../constants/post'
+import { MAX_IMAGE_SIZE_MB, MAX_IMAGES } from '../constants'
 
 interface ImageUploaderProps {
   images: File[]

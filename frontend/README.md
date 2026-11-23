@@ -14,16 +14,24 @@ npm run lint
 
 ## 폴더 구조
 
+기능(feature)별로 폴더를 나눠서, 각자 담당 폴더 안에서 작업합니다.
+
 ```
 src/
-  pages/        # 라우트 단위 화면 (pages/posts, pages/home, pages/auth, pages/chat)
+  features/
+    posts/          # feature/posts — 습득물/분실물 등록, 상세
+      pages/        #   라우트 단위 화면 (FoundCreatePage ...)
+      components/   #   posts 전용 컴포넌트 (ImageUploader ...)
+      constants.ts
+      types.ts
+    home/           # feature/home
+    auth/           # feature/auth
+    chat/           # feature/chat
   components/
-    common/     # 여러 화면에서 쓰는 공통 컴포넌트 (PageHeader, FormField ...)
-    posts/      # 게시글 관련 컴포넌트
-  constants/    # 카테고리, 장소 등 상수
-  types/        # 공통 타입
-  index.css     # Tailwind + 디자인 토큰(@theme)
+    common/         # 여러 기능에서 같이 쓰는 컴포넌트 (PageHeader, FormField ...)
+  App.tsx           # 라우트 모음 — 각자 담당 화면 라우트를 추가
+  index.css         # Tailwind + 디자인 토큰(@theme)
 ```
 
-- 색상/폰트는 `src/index.css`의 `@theme` 토큰을 사용 (`bg-primary`, `border-line` 등)
-- 라우트는 `src/App.tsx`에 각자 담당 화면을 추가
+- 다른 기능 폴더의 파일은 되도록 수정하지 않기 (필요하면 components/common 으로 빼기)
+- 색상/폰트는 `src/index.css`의 `@theme` 토큰 사용 (`bg-primary`, `border-line` 등)

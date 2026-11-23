@@ -1,4 +1,4 @@
-import type { ItemCategory } from '../types/post'
+import type { ItemCategory } from './types'
 
 // TODO: 요구사항 명세서 기준으로 카테고리/장소 목록 확정 필요
 

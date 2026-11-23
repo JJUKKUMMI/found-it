@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import FoundCreatePage from './pages/posts/FoundCreatePage'
+import FoundCreatePage from './features/posts/pages/FoundCreatePage'
 
 /**
  * 라우트 담당

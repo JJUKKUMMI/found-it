@@ -1,17 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import FormField from '../../components/common/FormField'
-import PageHeader from '../../components/common/PageHeader'
-import { inputClass } from '../../components/common/styles'
-import ImageUploader from '../../components/posts/ImageUploader'
+import FormField from '../../../components/common/FormField'
+import PageHeader from '../../../components/common/PageHeader'
+import { inputClass } from '../../../components/common/styles'
+import ImageUploader from '../components/ImageUploader'
 import {
   CAMPUS_PLACES,
   ITEM_CATEGORIES,
   MAX_DESCRIPTION_LENGTH,
   MAX_TITLE_LENGTH,
   STORAGE_PLACES,
-} from '../../constants/post'
-import type { FoundPostForm, FoundPostFormErrors } from '../../types/post'
+} from '../constants'
+import type { FoundPostForm, FoundPostFormErrors } from '../types'
 
 const initialForm: FoundPostForm = {
   images: [],
