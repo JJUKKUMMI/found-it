@@ -14,11 +14,14 @@ interface LocationPickerProps {
   value: LocationValue;
   onChange: (value: LocationValue) => void;
   invalid?: boolean;
+  /** 위치가 선택 항목일 때(Lost) '선택 취소' 버튼 표시 */
+  clearable?: boolean;
 }
 
 /** 지도를 클릭해 위치를 선택하고, 선택한 장소 이름을 보여줍니다. (등록/수정 화면 공통) */
-export default function LocationPicker({ value, onChange, invalid }: LocationPickerProps) {
+export default function LocationPicker({ value, onChange, invalid, clearable }: LocationPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const markerRef = useRef<any>(null);
   const onChangeRef = useRef(onChange);
   const [error, setError] = useState('');
 
@@ -34,6 +37,7 @@ export default function LocationPicker({ value, onChange, invalid }: LocationPic
         const center = new kakao.maps.LatLng(PKNU_CENTER.lat, PKNU_CENTER.lng);
         const map = new kakao.maps.Map(containerRef.current, { center, level: 3 });
         const marker = new kakao.maps.Marker({ position: center });
+        markerRef.current = marker;
         const geocoder = new kakao.maps.services.Geocoder();
 
         kakao.maps.event.addListener(map, 'click', (e: any) => {
@@ -78,7 +82,21 @@ export default function LocationPicker({ value, onChange, invalid }: LocationPic
       )}
 
       <div className="location-picker__selected">
-        <p className="form-field__label">선택한 장소</p>
+        <div className="location-picker__selected-head">
+          <p className="form-field__label">선택한 장소</p>
+          {clearable && (value.location || value.place) && (
+            <button
+              type="button"
+              className="location-picker__clear"
+              onClick={() => {
+                markerRef.current?.setMap(null);
+                onChange({ location: null, place: '' });
+              }}
+            >
+              선택 취소
+            </button>
+          )}
+        </div>
         {error ? (
           // 지도 사용 불가 시 임시 입력
           <input

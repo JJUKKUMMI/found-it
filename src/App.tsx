@@ -1,11 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
 import RequireAuth from './components/RequireAuth';
-import FoundRegisterPage from './pages/FoundRegisterPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
 import PostDetailPage from './pages/PostDetailPage';
+import PostRegisterPage from './pages/PostRegisterPage';
 import SignupPage from './pages/SignupPage';
 
 export default function App() {
@@ -15,11 +15,20 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/posts/:id" element={<PostDetailPage />} />
+        {/* key: Lost ↔ Found 메뉴를 오갈 때 입력값이 섞이지 않도록 화면을 새로 그림 */}
+        <Route
+          path="/lost/new"
+          element={
+            <RequireAuth>
+              <PostRegisterPage key="lost" type="lost" />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/found/new"
           element={
             <RequireAuth>
-              <FoundRegisterPage />
+              <PostRegisterPage key="found" type="found" />
             </RequireAuth>
           }
         />
