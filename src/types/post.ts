@@ -9,7 +9,8 @@ export interface Post {
   itemName: string;
   category: Category;
   place: string;
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-MM-DD (분실·습득 날짜, 없으면 등록일)
+  createdAt?: string; // 등록 시각 (정렬용)
   imageUrl?: string;
   /** 지도 좌표 (Lost는 선택, Found는 필수) */
   location?: { lat: number; lng: number };

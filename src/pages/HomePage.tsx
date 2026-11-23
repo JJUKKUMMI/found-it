@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import CampusMap from '../components/CampusMap';
 import PostCard from '../components/PostCard';
-import { mockPosts } from '../data/mockPosts';
-import type { Category, PostType } from '../types/post';
+import { fetchActivePosts } from '../lib/postList';
+import type { Category, Post, PostType } from '../types/post';
 import './HomePage.css';
 
 type TypeFilter = 'all' | PostType;
@@ -21,16 +21,28 @@ export default function HomePage() {
   const [type, setType] = useState<TypeFilter>('all');
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [sort, setSort] = useState<SortOrder>('latest');
+  const [allPosts, setAllPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Supabase에서 진행 중인 게시물 불러오기
+  useEffect(() => {
+    fetchActivePosts()
+      .then(setAllPosts)
+      .catch(() => setError('게시물을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'))
+      .finally(() => setLoading(false));
+  }, []);
 
   // 검색어 · Lost/Found · 카테고리 · 정렬 적용
   const posts = useMemo(() => {
     const q = keyword.trim().toLowerCase();
-    return mockPosts
+    const sortKey = (p: Post) => p.createdAt ?? p.date;
+    return allPosts
       .filter((p) => type === 'all' || p.type === type)
       .filter((p) => category === 'all' || p.category === category)
       .filter((p) => !q || p.title.toLowerCase().includes(q) || p.itemName.toLowerCase().includes(q))
-      .sort((a, b) => (sort === 'latest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
-  }, [keyword, type, category, sort]);
+      .sort((a, b) => (sort === 'latest' ? sortKey(b).localeCompare(sortKey(a)) : sortKey(a).localeCompare(sortKey(b))));
+  }, [allPosts, keyword, type, category, sort]);
 
   return (
     <main className="home">
@@ -87,7 +99,9 @@ export default function HomePage() {
               <PostCard post={p} />
             </li>
           ))}
-          {posts.length === 0 && <li className="post-list__empty">검색 결과가 없어요.</li>}
+          {loading && <li className="post-list__empty">게시물을 불러오는 중이에요...</li>}
+          {!loading && error && <li className="post-list__empty">{error}</li>}
+          {!loading && !error && posts.length === 0 && <li className="post-list__empty">검색 결과가 없어요.</li>}
         </ul>
       </section>
 
