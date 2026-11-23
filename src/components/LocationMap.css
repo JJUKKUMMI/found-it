@@ -1,0 +1,22 @@
+.location-map {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  background: #eef1f6;
+  border-radius: var(--radius);
+}
+
+.location-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.location-map__error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  color: var(--color-text-sub);
+  text-align: center;
+}
