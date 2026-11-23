@@ -1,0 +1,92 @@
+/* 채팅 (Figma 08_Chat) */
+
+.chat {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 44px 32px 64px;
+}
+
+.chat__title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.chat__desc {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--color-text-sub);
+}
+
+.chat__error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 6px;
+}
+
+.chat__columns {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  height: calc(100vh - var(--header-height) - 200px);
+  min-height: 480px;
+  margin-top: 28px;
+  overflow: hidden;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.chat__list {
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+}
+
+.chat__list-title {
+  position: sticky;
+  top: 0;
+  padding: 16px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--color-white);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat__window {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat__placeholder {
+  margin: auto;
+  padding: 40px 20px;
+  font-size: 13px;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+/* 좁은 화면: 방을 고르면 대화창만, 아니면 목록만 */
+@media (max-width: 768px) {
+  .chat {
+    padding: 32px 16px 48px;
+  }
+
+  .chat__columns {
+    grid-template-columns: 1fr;
+    height: calc(100vh - var(--header-height) - 160px);
+  }
+
+  .chat__list {
+    border-right: none;
+  }
+
+  .chat__columns.has-room .chat__list,
+  .chat__columns:not(.has-room) .chat__window {
+    display: none;
+  }
+}
