@@ -19,7 +19,8 @@ export function loadKakaoMap(): Promise<any> {
     }
 
     const script = document.createElement('script');
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false`;
+    // libraries=services: 좌표 → 주소/건물명 변환 (등록 화면의 '선택한 장소')
+    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&libraries=services&autoload=false`;
     script.onload = () => window.kakao.maps.load(() => resolve(window.kakao));
     script.onerror = () => {
       loading = null;
