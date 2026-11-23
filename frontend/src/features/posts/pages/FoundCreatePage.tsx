@@ -1,45 +1,42 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import DateInput from '../../../components/common/DateInput'
 import FormField from '../../../components/common/FormField'
-import PageHeader from '../../../components/common/PageHeader'
-import { inputClass } from '../../../components/common/styles'
+import { cardClass, inputClass } from '../../../components/common/styles'
 import ImageUploader from '../components/ImageUploader'
-import {
-  CAMPUS_PLACES,
-  ITEM_CATEGORIES,
-  MAX_DESCRIPTION_LENGTH,
-  MAX_TITLE_LENGTH,
-  STORAGE_PLACES,
-} from '../constants'
+import LocationPicker from '../components/LocationPicker'
+import { ITEM_CATEGORIES, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, STORAGE_TYPES } from '../constants'
 import type { FoundPostForm, FoundPostFormErrors } from '../types'
 
 const initialForm: FoundPostForm = {
-  images: [],
   title: '',
+  itemName: '',
   category: '',
-  foundPlace: '',
-  foundPlaceDetail: '',
-  foundAt: '',
-  storagePlace: '',
+  foundDate: '',
   description: '',
+  images: [],
+  location: null,
+  locationDetail: '',
+  storageType: '',
 }
 
-/** 현재 시각을 datetime-local 형식(YYYY-MM-DDTHH:mm)으로 */
-function nowLocal() {
+/** 오늘 날짜 (YYYY-MM-DD, 로컬 기준) */
+function today() {
   const d = new Date()
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 16)
+  return d.toISOString().slice(0, 10)
 }
 
 function validate(form: FoundPostForm): FoundPostFormErrors {
   const errors: FoundPostFormErrors = {}
-  if (form.images.length === 0) errors.images = '습득물 사진을 1장 이상 올려주세요.'
-  if (!form.title.trim()) errors.title = '제목을 입력해주세요.'
-  if (!form.category) errors.category = '카테고리를 선택해주세요.'
-  if (!form.foundPlace) errors.foundPlace = '습득 장소를 선택해주세요.'
-  if (!form.foundAt) errors.foundAt = '습득 일시를 입력해주세요.'
-  else if (form.foundAt > nowLocal()) errors.foundAt = '미래 시간은 선택할 수 없어요.'
-  if (!form.storagePlace) errors.storagePlace = '보관 장소를 선택해주세요.'
+  if (!form.title.trim()) errors.title = '게시물 제목을 입력해 주세요.'
+  if (!form.itemName.trim()) errors.itemName = '물품명을 입력해 주세요.'
+  if (!form.category) errors.category = '카테고리를 선택해 주세요.'
+  if (form.foundDate && form.foundDate > today()) errors.foundDate = '미래 날짜는 선택할 수 없어요.'
+  if (!form.description.trim()) errors.description = '상세 설명을 입력해 주세요.'
+  if (!form.location?.placeName.trim()) errors.location = '습득 위치를 선택해 주세요.'
+  if (!form.locationDetail.trim()) errors.locationDetail = '상세 위치를 입력해 주세요.'
+  if (!form.storageType) errors.storageType = '현재 보관 방식을 선택해 주세요.'
   return errors
 }
 
@@ -54,19 +51,14 @@ export default function FoundCreatePage() {
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
-  const isFilled =
-    form.images.length > 0 &&
-    form.title.trim() !== '' &&
-    form.category !== '' &&
-    form.foundPlace !== '' &&
-    form.foundAt !== '' &&
-    form.storagePlace !== ''
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const nextErrors = validate(form)
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
+    if (Object.keys(nextErrors).length > 0) {
+      document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -80,147 +72,189 @@ export default function FoundCreatePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <PageHeader title="습득물 등록" />
+    <main className="mx-auto w-full max-w-[1256px] px-4 pb-16 pt-12 sm:px-8">
+      <h1 className="text-[28px] font-bold leading-tight tracking-tight text-gray-900">I Found It.</h1>
+      <p className="mt-3 text-sm text-gray-600">발견한 물건의 정보와 습득 위치를 입력해 주세요.</p>
 
-      <form id="found-form" onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-5">
-        <FormField label="사진" required error={errors.images} hint="첫 번째 사진이 대표 사진이 돼요">
-          <ImageUploader
-            images={form.images}
-            onChange={(images) => update('images', images)}
-            onError={(msg) => setErrors((prev) => ({ ...prev, images: msg }))}
-          />
-        </FormField>
-
-        <FormField
-          label="제목"
-          htmlFor="title"
-          required
-          error={errors.title}
-          hint={`${form.title.length}/${MAX_TITLE_LENGTH}`}
-        >
-          <input
-            id="title"
-            className={inputClass}
-            placeholder="예) 검정색 에어팟 프로 케이스"
-            maxLength={MAX_TITLE_LENGTH}
-            value={form.title}
-            aria-invalid={!!errors.title}
-            onChange={(e) => update('title', e.target.value)}
-          />
-        </FormField>
-
-        <FormField label="카테고리" required error={errors.category}>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="카테고리">
-            {ITEM_CATEGORIES.map(({ value, label }) => {
-              const selected = form.category === value
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => update('category', value)}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                    selected
-                      ? 'border-primary bg-primary-light font-semibold text-primary'
-                      : 'border-line text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  {label}
-                </button>
-              )
-            })}
+      <form onSubmit={handleSubmit} noValidate className="mt-7 flex flex-col gap-6">
+        {/* 게시물 제목 */}
+        <section className={`${cardClass} px-8 py-[22px]`}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <label htmlFor="title" className="shrink-0 text-xl font-bold text-gray-900">
+              게시물 제목 *
+            </label>
+            <input
+              id="title"
+              className={`${inputClass} h-11 flex-1`}
+              placeholder="게시물의 제목을 입력해 주세요."
+              maxLength={MAX_TITLE_LENGTH}
+              value={form.title}
+              aria-invalid={!!errors.title}
+              onChange={(e) => update('title', e.target.value)}
+            />
           </div>
-        </FormField>
+          {errors.title && (
+            <p role="alert" className="mt-2 text-xs text-danger sm:pl-[150px]">
+              {errors.title}
+            </p>
+          )}
+        </section>
 
-        <FormField label="습득 장소" htmlFor="foundPlace" required error={errors.foundPlace}>
-          <select
-            id="foundPlace"
-            className={`${inputClass} ${form.foundPlace ? '' : 'text-gray-400'}`}
-            value={form.foundPlace}
-            aria-invalid={!!errors.foundPlace}
-            onChange={(e) => update('foundPlace', e.target.value)}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[628fr_540fr]">
+          {/* 물품 정보 */}
+          <section className={`${cardClass} px-8 pb-16 pt-8`}>
+            <h2 className="text-xl font-bold text-gray-900">물품 정보</h2>
+
+            <div className="mt-8 flex flex-col gap-8">
+              <FormField label="물품명" htmlFor="itemName" required error={errors.itemName}>
+                <input
+                  id="itemName"
+                  className={`${inputClass} h-11`}
+                  placeholder="예: 에어팟 프로 2세대"
+                  value={form.itemName}
+                  aria-invalid={!!errors.itemName}
+                  onChange={(e) => update('itemName', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="카테고리" htmlFor="category" required error={errors.category}>
+                <div className="relative">
+                  <select
+                    id="category"
+                    className={`${inputClass} h-11 appearance-none pr-10 ${form.category ? '' : 'text-gray-400!'}`}
+                    value={form.category}
+                    aria-invalid={!!errors.category}
+                    onChange={(e) => update('category', e.target.value as FoundPostForm['category'])}
+                  >
+                    <option value="" disabled>
+                      카테고리를 선택해 주세요.
+                    </option>
+                    {ITEM_CATEGORIES.map(({ value, label }) => (
+                      <option key={value} value={value} className="text-gray-900">
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <svg
+                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    width="10"
+                    height="6"
+                    viewBox="0 0 10 6"
+                    aria-hidden="true"
+                  >
+                    <path d="M0 0h10L5 6z" fill="currentColor" />
+                  </svg>
+                </div>
+              </FormField>
+
+              <FormField label="습득 날짜" htmlFor="foundDate" error={errors.foundDate}>
+                <DateInput
+                  id="foundDate"
+                  value={form.foundDate}
+                  max={today()}
+                  invalid={!!errors.foundDate}
+                  onChange={(v) => update('foundDate', v)}
+                />
+              </FormField>
+
+              <FormField label="상세 설명" htmlFor="description" required error={errors.description}>
+                <textarea
+                  id="description"
+                  rows={4}
+                  className={`${inputClass} h-[100px] resize-none py-3`}
+                  placeholder="물품의 특징과 분실 당시 상황 등을 입력해 주세요."
+                  maxLength={MAX_DESCRIPTION_LENGTH}
+                  value={form.description}
+                  aria-invalid={!!errors.description}
+                  onChange={(e) => update('description', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="물품 사진" error={errors.images}>
+                <ImageUploader
+                  images={form.images}
+                  onChange={(images) => update('images', images)}
+                  onError={(msg) => setErrors((prev) => ({ ...prev, images: msg }))}
+                />
+              </FormField>
+            </div>
+          </section>
+
+          {/* 습득 위치 */}
+          <section className={`${cardClass} px-8 pb-8 pt-8`}>
+            <h2 className="text-xl font-bold text-gray-900">습득 위치 *</h2>
+            <p className="mt-4 text-sm text-gray-600">지도에서 물건을 발견한 장소를 선택해 주세요.</p>
+
+            <div className="mt-6">
+              <LocationPicker
+                value={form.location}
+                invalid={!!errors.location}
+                onChange={(loc) => update('location', loc)}
+              />
+              {errors.location && (
+                <p role="alert" className="mt-2 text-xs text-danger">
+                  {errors.location}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-8">
+              <FormField label="상세 위치" htmlFor="locationDetail" required error={errors.locationDetail}>
+                <input
+                  id="locationDetail"
+                  className={`${inputClass} h-11`}
+                  placeholder="예: 청운관 3층 스터디룸 7"
+                  value={form.locationDetail}
+                  aria-invalid={!!errors.locationDetail}
+                  onChange={(e) => update('locationDetail', e.target.value)}
+                />
+              </FormField>
+            </div>
+
+            <fieldset className="mt-12" aria-invalid={!!errors.storageType}>
+              <legend className="text-sm font-medium text-gray-900">현재 보관 방식 *</legend>
+              <div className="mt-5 flex flex-col gap-4">
+                {STORAGE_TYPES.map(({ value, label }) => (
+                  <label key={value} className="flex cursor-pointer items-center gap-3 text-sm text-gray-800">
+                    <input
+                      type="radio"
+                      name="storageType"
+                      value={value}
+                      checked={form.storageType === value}
+                      onChange={() => update('storageType', value)}
+                      className="size-[18px] cursor-pointer accent-primary"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {errors.storageType && (
+                <p role="alert" className="mt-3 text-xs text-danger">
+                  {errors.storageType}
+                </p>
+              )}
+            </fieldset>
+          </section>
+        </div>
+
+        {/* 하단 버튼 */}
+        <div className="mt-1 flex justify-end gap-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="h-12 w-[118px] rounded-md border border-line bg-white text-[15px] text-gray-800 hover:bg-gray-50"
           >
-            <option value="" disabled>
-              건물/장소를 선택해주세요
-            </option>
-            {CAMPUS_PLACES.map((p) => (
-              <option key={p} value={p} className="text-gray-900">
-                {p}
-              </option>
-            ))}
-          </select>
-          <input
-            aria-label="상세 위치"
-            className={inputClass}
-            placeholder="상세 위치 (예: 3층 열람실 창가 자리)"
-            value={form.foundPlaceDetail}
-            onChange={(e) => update('foundPlaceDetail', e.target.value)}
-          />
-        </FormField>
-
-        <FormField label="습득 일시" htmlFor="foundAt" required error={errors.foundAt}>
-          <input
-            id="foundAt"
-            type="datetime-local"
-            className={inputClass}
-            max={nowLocal()}
-            value={form.foundAt}
-            aria-invalid={!!errors.foundAt}
-            onChange={(e) => update('foundAt', e.target.value)}
-          />
-        </FormField>
-
-        <FormField label="보관 장소" required error={errors.storagePlace}>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="보관 장소">
-            {STORAGE_PLACES.map((p) => {
-              const selected = form.storagePlace === p
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => update('storagePlace', p)}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                    selected
-                      ? 'border-primary bg-primary-light font-semibold text-primary'
-                      : 'border-line text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  {p}
-                </button>
-              )
-            })}
-          </div>
-        </FormField>
-
-        <FormField label="상세 설명" htmlFor="description" hint={`${form.description.length}/${MAX_DESCRIPTION_LENGTH}`}>
-          <textarea
-            id="description"
-            rows={5}
-            className={`${inputClass} resize-none`}
-            placeholder="물건의 특징(색상, 브랜드, 스티커 등)을 적어주세요. 주인 확인에 필요한 정보는 일부만 공개하는 걸 추천해요."
-            maxLength={MAX_DESCRIPTION_LENGTH}
-            value={form.description}
-            onChange={(e) => update('description', e.target.value)}
-          />
-        </FormField>
+            취소
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="h-12 w-[166px] rounded-md bg-primary text-[15px] font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+          >
+            {submitting ? '등록 중...' : 'Found 등록하기'}
+          </button>
+        </div>
       </form>
-
-      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md border-t border-line bg-white px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
-        <button
-          type="submit"
-          form="found-form"
-          disabled={submitting}
-          className={`h-12 w-full rounded-xl text-base font-semibold text-white transition-colors ${
-            isFilled ? 'bg-primary hover:bg-primary-dark' : 'bg-gray-300'
-          } disabled:opacity-60`}
-        >
-          {submitting ? '등록 중...' : '등록하기'}
-        </button>
-      </div>
-    </div>
+    </main>
   )
 }

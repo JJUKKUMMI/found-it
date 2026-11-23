@@ -1,18 +1,20 @@
 @import 'tailwindcss';
 
 /*
- * 디자인 토큰 (임시값)
- * Figma 시안 확인 후 실제 색상/폰트로 교체할 것.
- * 사용 예: bg-primary, text-gray-900, border-line
+ * 디자인 토큰 — Figma(Found It.) 기준
+ * 사용 예: bg-primary, text-primary, border-line, bg-page, bg-field
  */
 @theme {
-  --color-primary: #3b82f6;
-  --color-primary-dark: #2563eb;
-  --color-primary-light: #eff6ff;
+  --color-primary: #5865f2;
+  --color-primary-dark: #4752e0;
+  --color-primary-light: #eef0ff;
+  --color-page: #f5f6f8;
+  --color-field: #f9fafb;
   --color-line: #e5e7eb;
   --color-danger: #ef4444;
 
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
 }
 
 html,
@@ -22,5 +24,5 @@ body,
 }
 
 body {
-  @apply bg-white text-gray-900 antialiased;
+  @apply bg-page text-gray-900 antialiased;
 }

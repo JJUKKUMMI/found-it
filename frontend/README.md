@@ -12,6 +12,19 @@ npm run build
 npm run lint
 ```
 
+## 카카오맵 API 키 (습득 위치 지도)
+
+1. [카카오 개발자 콘솔](https://developers.kakao.com)에서 애플리케이션 생성
+2. 앱 설정 > 플랫폼 > Web 에 `http://localhost:5173` 등록
+3. `.env.example`을 `.env.local`로 복사하고 **JavaScript 키** 입력
+
+```
+VITE_KAKAO_MAP_KEY=발급받은_JavaScript_키
+```
+
+키가 없으면 지도 자리에 안내 문구가 나오고, 장소명을 직접 입력하는 임시 칸이 표시됩니다.
+`.env.local`은 git에 올라가지 않습니다.
+
 ## 폴더 구조
 
 기능(feature)별로 폴더를 나눠서, 각자 담당 폴더 안에서 작업합니다.
