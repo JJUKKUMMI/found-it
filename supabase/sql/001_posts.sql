@@ -107,7 +107,7 @@ begin
 
   if new.status <> old.status and not (
        (old.status = 'active'  and new.status in ('done', 'deleted'))                      -- 완료 처리, 삭제
-    or (old.status = 'done'    and new.status = 'deleted')                                 -- 완료 후 삭제
+    or (old.status = 'done'    and new.status in ('active', 'deleted'))                    -- 완료 취소(실수 방지, 팀 결정), 완료 후 삭제
     or (old.type = 'found' and old.status = 'expired' and new.status in ('active', 'deleted')) -- 재활성화, 삭제
     or (old.type = 'found' and old.status = 'active'  and new.status = 'expired'
         and auth.uid() is null)                                                            -- 30일 자동 만료 (서버 작업만)
@@ -115,8 +115,8 @@ begin
     raise exception '허용되지 않는 상태 변경입니다: % → %', old.status, new.status;
   end if;
 
-  -- 재활성화하면 지금부터 다시 30일 (FR-POST-07), 그 외에는 만료일 변경 불가
-  if old.status = 'expired' and new.status = 'active' then
+  -- 재활성화하거나 완료를 취소한 Found는 지금부터 다시 30일 (FR-POST-07), 그 외에는 만료일 변경 불가
+  if old.type = 'found' and old.status in ('expired', 'done') and new.status = 'active' then
     new.expires_at := now() + interval '30 days';
   else
     new.expires_at := old.expires_at;

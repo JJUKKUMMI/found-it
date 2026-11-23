@@ -4,6 +4,7 @@ import RequireAuth from './components/RequireAuth';
 import FoundRegisterPage from './pages/FoundRegisterPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
+import MyPage from './pages/MyPage';
 import PostDetailPage from './pages/PostDetailPage';
 import SignupPage from './pages/SignupPage';
 
@@ -26,6 +27,14 @@ export default function App() {
         {/* 회원 전용 화면은 <RequireAuth>로 감싸기 (components/RequireAuth.tsx 참고) */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/mypage"
+          element={
+            <RequireAuth>
+              <MyPage />
+            </RequireAuth>
+          }
+        />
       </Routes>
     </>
   );
