@@ -10,17 +10,18 @@ import { useAuth } from '../contexts/AuthContext';
  *   <Route path="/found/new" element={<RequireAuth><FoundRegisterPage /></RequireAuth>} />
  */
 export default function RequireAuth({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
   const alerted = useRef(false);
 
   useEffect(() => {
-    if (!user && !alerted.current) {
+    if (!loading && !user && !alerted.current) {
       alerted.current = true; // StrictMode에서 두 번 뜨지 않도록
       alert('로그인이 필요한 서비스입니다.');
     }
-  }, [user]);
+  }, [loading, user]);
 
+  if (loading) return null; // 새로고침 직후 세션 확인 전에는 아무것도 그리지 않음
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
   return <>{children}</>;
 }

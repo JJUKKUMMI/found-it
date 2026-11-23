@@ -69,11 +69,15 @@ export default function SignupPage() {
       if (form[key].trim()) setErrors((prev) => ({ ...prev, [key]: formatError }));
       return;
     }
-    if (key === 'id' && (await isIdTaken(form.id.trim()))) {
-      setErrors((prev) => ({ ...prev, id: '이미 사용 중인 아이디입니다.' }));
-    }
-    if (key === 'nickname' && (await isNicknameTaken(form.nickname.trim()))) {
-      setErrors((prev) => ({ ...prev, nickname: '이미 사용 중인 닉네임입니다.' }));
+    try {
+      if (key === 'id' && (await isIdTaken(form.id.trim()))) {
+        setErrors((prev) => ({ ...prev, id: '이미 사용 중인 아이디입니다.' }));
+      }
+      if (key === 'nickname' && (await isNicknameTaken(form.nickname.trim()))) {
+        setErrors((prev) => ({ ...prev, nickname: '이미 사용 중인 닉네임입니다.' }));
+      }
+    } catch (err) {
+      console.error(err); // 중복 검사 실패는 제출할 때 다시 확인
     }
   };
 
