@@ -25,4 +25,5 @@ export const CAMPUS_CENTER = { lat: 35.1336, lng: 129.1031 }
 export const MAX_IMAGES = 5
 export const MAX_IMAGE_SIZE_MB = 10
 export const MAX_TITLE_LENGTH = 50
+export const MAX_CATEGORY_ETC_LENGTH = 20
 export const MAX_DESCRIPTION_LENGTH = 1000

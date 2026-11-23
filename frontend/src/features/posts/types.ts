@@ -26,6 +26,7 @@ export interface FoundPostForm {
   title: string
   itemName: string
   category: ItemCategory | ''
+  categoryEtc: string // category가 'ETC'일 때 직접 입력한 카테고리
   foundDate: string // YYYY-MM-DD
   description: string
   images: File[]

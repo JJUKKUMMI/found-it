@@ -5,13 +5,20 @@ import FormField from '../../../components/common/FormField'
 import { cardClass, inputClass } from '../../../components/common/styles'
 import ImageUploader from '../components/ImageUploader'
 import LocationPicker from '../components/LocationPicker'
-import { ITEM_CATEGORIES, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, STORAGE_TYPES } from '../constants'
+import {
+  ITEM_CATEGORIES,
+  MAX_CATEGORY_ETC_LENGTH,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_TITLE_LENGTH,
+  STORAGE_TYPES,
+} from '../constants'
 import type { FoundPostForm, FoundPostFormErrors } from '../types'
 
 const initialForm: FoundPostForm = {
   title: '',
   itemName: '',
   category: '',
+  categoryEtc: '',
   foundDate: '',
   description: '',
   images: [],
@@ -32,6 +39,7 @@ function validate(form: FoundPostForm): FoundPostFormErrors {
   if (!form.title.trim()) errors.title = '게시물 제목을 입력해 주세요.'
   if (!form.itemName.trim()) errors.itemName = '물품명을 입력해 주세요.'
   if (!form.category) errors.category = '카테고리를 선택해 주세요.'
+  else if (form.category === 'ETC' && !form.categoryEtc.trim()) errors.categoryEtc = '카테고리를 직접 입력해 주세요.'
   if (form.foundDate && form.foundDate > today()) errors.foundDate = '미래 날짜는 선택할 수 없어요.'
   if (!form.description.trim()) errors.description = '상세 설명을 입력해 주세요.'
   if (!form.location?.placeName.trim()) errors.location = '습득 위치를 선택해 주세요.'
@@ -63,7 +71,11 @@ export default function FoundCreatePage() {
     setSubmitting(true)
     try {
       // TODO: 백엔드 API 확정 후 연동 (multipart/form-data 예상)
-      console.log('[Found 등록]', form)
+      const payload = {
+        ...form,
+        categoryEtc: form.category === 'ETC' ? form.categoryEtc.trim() : '', // 기타가 아니면 비움
+      }
+      console.log('[Found 등록]', payload)
       await new Promise((r) => setTimeout(r, 500))
       navigate('/', { replace: true })
     } finally {
@@ -124,7 +136,10 @@ export default function FoundCreatePage() {
                     className={`${inputClass} h-11 appearance-none pr-10 ${form.category ? '' : 'text-gray-400!'}`}
                     value={form.category}
                     aria-invalid={!!errors.category}
-                    onChange={(e) => update('category', e.target.value as FoundPostForm['category'])}
+                    onChange={(e) => {
+                      update('category', e.target.value as FoundPostForm['category'])
+                      setErrors((prev) => ({ ...prev, categoryEtc: undefined }))
+                    }}
                   >
                     <option value="" disabled>
                       카테고리를 선택해 주세요.
@@ -145,6 +160,25 @@ export default function FoundCreatePage() {
                     <path d="M0 0h10L5 6z" fill="currentColor" />
                   </svg>
                 </div>
+                {form.category === 'ETC' && (
+                  <>
+                    <input
+                      aria-label="기타 카테고리 직접 입력"
+                      autoFocus
+                      className={`${inputClass} h-11`}
+                      placeholder="카테고리를 직접 입력해 주세요. 예: 우산"
+                      maxLength={MAX_CATEGORY_ETC_LENGTH}
+                      value={form.categoryEtc}
+                      aria-invalid={!!errors.categoryEtc}
+                      onChange={(e) => update('categoryEtc', e.target.value)}
+                    />
+                    {errors.categoryEtc && (
+                      <p role="alert" className="-mt-1 text-xs text-danger">
+                        {errors.categoryEtc}
+                      </p>
+                    )}
+                  </>
+                )}
               </FormField>
 
               <FormField label="습득 날짜" htmlFor="foundDate" error={errors.foundDate}>
