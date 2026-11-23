@@ -32,7 +32,7 @@ export default function CampusMap({ posts }: { posts: Post[] }) {
         kakao.maps.event.addListener(m, 'click', () => setSelectedId(null));
 
         const el = document.createElement('div');
-        popupOverlay.current = new kakao.maps.CustomOverlay({ content: el, yAnchor: 1.25, zIndex: 3 });
+        popupOverlay.current = new kakao.maps.CustomOverlay({ content: el, yAnchor: 1.25, zIndex: 3, clickable: true });
         setPopupEl(el);
         setMap(m);
       })
@@ -56,6 +56,7 @@ export default function CampusMap({ posts }: { posts: Post[] }) {
           content: el,
           yAnchor: 1,
           zIndex: 2,
+          clickable: true, // 마커 클릭이 지도 클릭(팝업 닫기)으로 번지지 않게
         });
         return { post, el, overlay };
       });
