@@ -1,0 +1,373 @@
+/* 마이페이지 (Figma 07_MyPage) */
+
+.mypage {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 44px 32px 64px;
+}
+
+.mypage__title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mypage__desc {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--color-text-sub);
+}
+
+.mypage__columns {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 32px;
+}
+
+/* ----- 왼쪽: 프로필 ----- */
+.profile {
+  padding: 12px 8px;
+}
+
+.profile__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile__avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: 50%;
+}
+
+.profile__nickname {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.profile__id {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--color-text-sub);
+}
+
+.profile__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 28px 0 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile__stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.profile__stat dd {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.profile__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.profile__actions button {
+  padding: 4px 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.profile__actions button:hover {
+  color: var(--color-primary);
+}
+
+/* ----- 오른쪽: 내 게시물 ----- */
+.my-posts {
+  padding: 28px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.my-posts__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.my-posts__title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.my-posts__title span {
+  margin-left: 4px;
+  color: var(--color-primary);
+}
+
+.my-posts__sort {
+  font-size: 13px;
+  color: #4b5563;
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.my-posts__tabs {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0 22px;
+}
+
+.my-posts__tab {
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+  background: var(--color-gray);
+  border-radius: 8px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.my-posts__tab.is-active {
+  color: var(--color-white);
+  background: var(--color-primary);
+}
+
+.my-posts__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.my-posts__empty {
+  padding: 48px 0;
+  font-size: 14px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* ----- 게시물 카드 ----- */
+.my-post {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.my-post__summary {
+  display: flex;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-gray);
+}
+
+.my-post__summary:hover .my-post__title {
+  color: var(--color-primary);
+}
+
+.my-post__thumb {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  background: var(--color-gray);
+  border-radius: 10px;
+}
+
+.my-post__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.my-post__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.my-post__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-post__status {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-sub);
+}
+
+.my-post__status--done {
+  color: var(--color-found);
+}
+
+.my-post__status--expired {
+  color: #b45309;
+}
+
+.my-post__title {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-post__info {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.my-post__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.my-post__button {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.my-post__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.my-post__button--status {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.my-post__button--status:hover:not(:disabled) {
+  background: #dbe5fc;
+}
+
+.my-post__button--edit {
+  color: #4b5563;
+  background: var(--color-white);
+  border-color: var(--color-border);
+}
+
+.my-post__button--edit:hover {
+  background: var(--color-gray);
+}
+
+.my-post__button--delete {
+  color: var(--color-danger, #ef4444);
+  background: #fef2f2;
+}
+
+.my-post__button--delete:hover {
+  background: #fee2e2;
+}
+
+/* ----- 상태 변경 팝업 ----- */
+.status-form__post {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.status-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 0;
+  border: none;
+}
+
+.status-form__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.status-form__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.status-form__option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.status-form__note {
+  margin-top: 16px;
+  font-size: 12px;
+}
+
+/* ----- 반응형 ----- */
+@media (max-width: 900px) {
+  .mypage__columns {
+    grid-template-columns: 1fr;
+  }
+
+  .profile {
+    padding: 20px;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+  }
+
+  .profile__actions {
+    flex-direction: row;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mypage {
+    padding: 32px 16px 48px;
+  }
+
+  .my-posts {
+    padding: 20px 16px;
+  }
+
+  .my-post {
+    padding: 16px;
+  }
+
+  .my-post__actions {
+    flex-wrap: wrap;
+  }
+}

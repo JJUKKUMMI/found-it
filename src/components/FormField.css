@@ -1,0 +1,80 @@
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.form-field__error {
+  margin-top: -4px;
+  font-size: 12px;
+  color: var(--color-danger, #ef4444);
+}
+
+/* 공통 입력칸 (input / select / textarea) */
+.form-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--color-text);
+  background: var(--color-gray);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.form-input::placeholder {
+  color: #9ca3af;
+}
+
+.form-input:focus {
+  background: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+.form-input[aria-invalid='true'] {
+  border-color: var(--color-danger, #ef4444);
+}
+
+textarea.form-input {
+  height: 100px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  resize: none;
+}
+
+/* select 화살표 */
+.form-select {
+  position: relative;
+}
+
+.form-select select {
+  padding-right: 40px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.form-select select.is-placeholder {
+  color: #9ca3af;
+}
+
+.form-select select option {
+  color: var(--color-text);
+}
+
+.form-select svg {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  color: var(--color-text-sub);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
