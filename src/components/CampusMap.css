@@ -1,0 +1,64 @@
+.campus-map {
+  position: relative;
+  flex: 1;
+  min-height: 400px;
+  background: #eef1f6;
+}
+
+.campus-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.campus-map__error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+/* 마커: 지도 좌표의 아래 끝이 핀 끝에 오도록 */
+.marker {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin-bottom: 4px;
+  border: 3px solid var(--color-white);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.marker--lost { background: var(--color-primary); }
+.marker--found { background: var(--color-found); }
+
+.map-popup {
+  width: 240px;
+  padding: 14px 16px;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.map-popup__title {
+  margin: 10px 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.map-popup__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--color-text-sub);
+}
+
+.map-popup__link {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--color-primary);
+}
