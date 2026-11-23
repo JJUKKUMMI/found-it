@@ -1,0 +1,19 @@
+.no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+  /* 글자 크기를 이 상자 너비에 맞춰 조절 (카드 썸네일·상세 사진 모두 대응) */
+  container-type: inline-size;
+}
+
+.no-image__logo {
+  font-size: 17cqw;
+  font-weight: 800;
+  color: var(--color-white);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  user-select: none;
+}
