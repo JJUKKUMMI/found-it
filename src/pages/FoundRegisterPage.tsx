@@ -4,6 +4,8 @@ import DateInput from '../components/DateInput';
 import FormField from '../components/FormField';
 import ImageUploader from '../components/ImageUploader';
 import LocationPicker from '../components/LocationPicker';
+import { useAuth } from '../contexts/AuthContext';
+import { createFoundPost, PostError } from '../lib/posts';
 import {
   CATEGORIES,
   ETC_CATEGORY,
@@ -45,7 +47,7 @@ function validate(form: FoundPostForm): FoundPostFormErrors {
   else if (form.category === ETC_CATEGORY && !form.categoryEtc.trim()) errors.categoryEtc = '카테고리를 직접 입력해 주세요.';
   if (form.date && form.date > today()) errors.date = '미래 날짜는 선택할 수 없어요.';
   if (!form.description.trim()) errors.description = '상세 설명을 입력해 주세요.';
-  if (!form.place.trim()) errors.place = '습득 위치를 선택해 주세요.';
+  if (!form.location) errors.place = '지도에서 습득 위치를 선택해 주세요.'; // Found는 좌표 필수 (FR-POST-08)
   if (!form.placeDetail.trim()) errors.placeDetail = '상세 위치를 입력해 주세요.';
   if (!form.storageType) errors.storageType = '현재 보관 방식을 선택해 주세요.';
   return errors;
@@ -56,6 +58,8 @@ export default function FoundRegisterPage() {
   const [form, setForm] = useState<FoundPostForm>(initialForm);
   const [errors, setErrors] = useState<FoundPostFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const { user } = useAuth();
 
   const update = <K extends keyof FoundPostForm>(key: K, value: FoundPostForm[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -71,18 +75,24 @@ export default function FoundRegisterPage() {
       return;
     }
 
+    if (!user) return; // RequireAuth가 막아 주지만 타입상 확인
+
     setSubmitting(true);
+    setSubmitError('');
     try {
-      // TODO: 백엔드(Supabase) 연결 후 저장
-      const payload = {
-        ...form,
-        type: 'found' as const,
-        categoryEtc: form.category === ETC_CATEGORY ? form.categoryEtc.trim() : '', // 기타가 아니면 비움
-      };
-      console.log('[Found 등록]', payload);
-      await new Promise((r) => setTimeout(r, 500));
+      await createFoundPost(user.uid, form);
+      // TODO: 게시물 상세 화면이 생기면 그 화면으로 이동
+      alert('Found 게시물이 등록되었어요.');
       navigate('/', { replace: true });
-    } finally {
+    } catch (err) {
+      console.error(err);
+      if (err instanceof PostError) {
+        setSubmitError(err.message);
+      } else {
+        // 개발 중에는 원인 파악을 위해 실제 오류도 같이 보여줌 (배포 빌드에서는 숨김)
+        const detail = import.meta.env.DEV && err && typeof err === 'object' && 'message' in err ? ` (${String(err.message)})` : '';
+        setSubmitError(`게시물을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.${detail}`);
+      }
       setSubmitting(false);
     }
   };
@@ -263,6 +273,12 @@ export default function FoundRegisterPage() {
             </fieldset>
           </section>
         </div>
+
+        {submitError && (
+          <p role="alert" className="form-field__error register__submit-error">
+            {submitError}
+          </p>
+        )}
 
         {/* 하단 버튼 */}
         <div className="register__actions">

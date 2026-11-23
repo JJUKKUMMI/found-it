@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
+import RequireAuth from './components/RequireAuth';
 import FoundRegisterPage from './pages/FoundRegisterPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -11,7 +12,14 @@ export default function App() {
       <Header />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/found/new" element={<FoundRegisterPage />} />
+        <Route
+          path="/found/new"
+          element={
+            <RequireAuth>
+              <FoundRegisterPage />
+            </RequireAuth>
+          }
+        />
         {/* 다른 페이지는 담당자가 추가: /lost/new, /found/new, /posts/:id, /login, /mypage, /chat ... */}
         {/* 회원 전용 화면은 <RequireAuth>로 감싸기 (components/RequireAuth.tsx 참고) */}
         <Route path="/login" element={<LoginPage />} />
