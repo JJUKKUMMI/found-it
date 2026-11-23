@@ -1,3 +1,5 @@
+import type { StorageType } from './postForm';
+
 export type PostType = 'lost' | 'found';
 
 export type Category = '지갑/카드' | '전자기기/이어폰' | '의류/잡화' | '기타';
@@ -11,6 +13,7 @@ export interface Post {
   place: string;
   date: string; // YYYY-MM-DD (분실·습득 날짜, 없으면 등록일)
   createdAt?: string; // 등록 시각 (정렬용)
+  storageType?: StorageType | null; // Found 보관 방식
   imageUrl?: string;
   /** 지도 좌표 (Lost는 선택, Found는 필수) */
   location?: { lat: number; lng: number };

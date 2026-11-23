@@ -1,17 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import Badge from '../components/Badge';
+import Badge, { STORAGE_STATUS, statusLabel } from '../components/Badge';
 import LocationMap from '../components/LocationMap';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchPostDetail, type PostDetail, type PostStatus } from '../lib/postDetail';
-import type { StorageType } from '../types/postForm';
 import './PostDetailPage.css';
-
-const STORAGE_LABEL: Record<StorageType, string> = {
-  keeping: '직접 보관 중',
-  left_at_found_place: '발견 장소에 둠',
-  left_at_detail_place: '상세 위치에 둠',
-};
 
 /** 진행 중이 아닐 때 띄우는 안내 */
 const STATUS_NOTICE: Record<Exclude<PostStatus, 'active'>, string> = {
@@ -69,7 +62,7 @@ export default function PostDetailPage() {
     [`${verb} 장소`, place],
     [`${verb} 날짜`, post.eventDate ? fullDate(post.eventDate) : '-'],
   ];
-  if (isFound && post.storageType) infoRows.push(['보관 상태', STORAGE_LABEL[post.storageType]]);
+  if (isFound && post.storageType) infoRows.push(['보관 상태', STORAGE_STATUS[post.storageType]]);
 
   return (
     <main className="detail">
@@ -83,7 +76,7 @@ export default function PostDetailPage() {
         <header className="detail__head">
           <div className="detail__meta">
             <Badge type={post.type} />
-            <span>{isFound ? '보관 중' : '찾는 중'}</span>
+            <span>{statusLabel(post.type, post.storageType)}</span>
           </div>
           <h1 className="detail__title">{post.title}</h1>
           <p className="detail__sub">
