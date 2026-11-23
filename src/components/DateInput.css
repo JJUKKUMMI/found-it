@@ -1,0 +1,27 @@
+.date-input {
+  position: relative;
+}
+
+.date-input__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+}
+
+.date-input__button svg {
+  color: var(--color-text-sub);
+}
+
+.date-input__placeholder {
+  color: #9ca3af;
+}
+
+/* 달력 위치 기준용 (화면에는 안 보임) */
+.date-input__native {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
