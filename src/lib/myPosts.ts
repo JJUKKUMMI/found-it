@@ -8,6 +8,7 @@
  * - Found를 재활성화하거나 완료를 취소하면 만료일은 DB가 지금 + 30일로 다시 정함
  */
 import type { PostType } from '../types/post';
+import type { StorageType } from '../types/postForm';
 import { getImageUrl } from './posts';
 import { supabase } from './supabase';
 
@@ -22,6 +23,7 @@ export interface MyPost {
   date: string; // YYYY-MM-DD (분실·습득 날짜, 없으면 등록일)
   createdAt: string;
   imageUrl?: string;
+  storageType: StorageType | null; // Found 보관 방식
   /** 화면 표시용 상태. 30일이 지났지만 자동 만료 작업(1시간 간격) 전인 Found도 'expired'로 본다 */
   status: Exclude<PostStatus, 'deleted'>;
   /** DB에 아직 active로 남아 있는 만료 글 (재활성화는 자동 만료 작업 후 가능) */
@@ -37,6 +39,7 @@ interface MyPostRow {
   image_paths: string[] | null;
   place_name: string | null;
   place_detail: string | null;
+  storage_type: StorageType | null;
   status: PostStatus;
   expires_at: string | null;
   created_at: string;
@@ -61,6 +64,7 @@ function toMyPost(row: MyPostRow): MyPost {
     date: row.event_date ?? row.created_at.slice(0, 10),
     createdAt: row.created_at,
     imageUrl: firstImage ? getImageUrl(firstImage) : undefined,
+    storageType: row.storage_type,
     status: pastExpiry ? 'expired' : (row.status as MyPost['status']),
     expiryPending: pastExpiry,
   };
@@ -70,7 +74,7 @@ function toMyPost(row: MyPostRow): MyPost {
 export async function fetchMyPosts(uid: string): Promise<MyPost[]> {
   const { data, error } = await requireSupabase()
     .from('posts')
-    .select('id, type, title, item_name, event_date, image_paths, place_name, place_detail, status, expires_at, created_at')
+    .select('id, type, title, item_name, event_date, image_paths, place_name, place_detail, storage_type, status, expires_at, created_at')
     .eq('author_id', uid)
     .neq('status', 'deleted')
     .order('created_at', { ascending: false });

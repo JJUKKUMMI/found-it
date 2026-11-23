@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Badge, { shortDate } from '../components/Badge';
+import Badge, { shortDate, statusLabel } from '../components/Badge';
 import Modal from '../components/Modal';
 import { useAuth } from '../contexts/AuthContext';
 import { MyPostError, completePost, deletePost, fetchMyPosts, reactivatePost, type MyPost } from '../lib/myPosts';
@@ -23,7 +23,7 @@ const typeTabs: { value: TypeFilter; label: string }[] = [
 function statusText(post: MyPost) {
   if (post.status === 'done') return '찾기 완료';
   if (post.status === 'expired') return '만료됨';
-  return post.type === 'lost' ? '찾는 중' : '보관 중';
+  return statusLabel(post.type, post.storageType); // 홈·상세와 같은 문구
 }
 
 export default function MyPage() {
@@ -272,7 +272,7 @@ export default function MyPage() {
                 checked={nextStatus === 'active'}
                 onChange={() => setNextStatus('active')}
               />
-              {modal.post.type === 'lost' ? '찾는 중' : '보관 중'}
+              {statusLabel(modal.post.type, modal.post.storageType)}
             </label>
             <label className="status-form__option">
               <input type="radio" name="nextStatus" checked={nextStatus === 'done'} onChange={() => setNextStatus('done')} />
