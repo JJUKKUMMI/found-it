@@ -39,6 +39,22 @@
   gap: 10px;
 }
 
+.location-picker__selected-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.location-picker__clear {
+  font-size: 12px;
+  color: var(--color-text-sub);
+  text-decoration: underline;
+}
+
+.location-picker__clear:hover {
+  color: var(--color-text);
+}
+
 .location-picker__place {
   font-size: 14px;
   color: var(--color-text);

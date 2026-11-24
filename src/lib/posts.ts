@@ -3,7 +3,8 @@
  * 표 구조·규칙: supabase/sql/001_posts.sql
  */
 import { ETC_CATEGORY } from '../constants/post';
-import type { FoundPostForm } from '../types/postForm';
+import type { PostType } from '../types/post';
+import type { PostForm } from '../types/postForm';
 import { supabase } from './supabase';
 
 const IMAGE_BUCKET = 'post-images';
@@ -44,10 +45,11 @@ export function getImageUrl(path: string) {
   return requireSupabase().storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-/** Found 게시물 등록. 새 게시물 id를 돌려준다 */
-export async function createFoundPost(uid: string, form: FoundPostForm): Promise<number> {
+/** Lost·Found 게시물 등록. 새 게시물 id를 돌려준다 */
+export async function createPost(uid: string, type: PostType, form: PostForm): Promise<number> {
   const client = requireSupabase();
-  if (!form.location || !form.storageType || !form.category) {
+  const isFound = type === 'found';
+  if (!form.category || (isFound && (!form.location || !form.storageType))) {
     throw new PostError('필수 항목이 비어 있어요.');
   }
 
@@ -56,7 +58,7 @@ export async function createFoundPost(uid: string, form: FoundPostForm): Promise
   const { data, error } = await client
     .from('posts')
     .insert({
-      type: 'found',
+      type,
       title: form.title.trim(),
       item_name: form.itemName.trim(),
       category: form.category,
@@ -64,11 +66,11 @@ export async function createFoundPost(uid: string, form: FoundPostForm): Promise
       description: form.description.trim(),
       event_date: form.date || null,
       image_paths: imagePaths,
-      lat: form.location.lat,
-      lng: form.location.lng,
+      lat: form.location?.lat ?? null,
+      lng: form.location?.lng ?? null,
       place_name: form.place.trim() || null,
-      place_detail: form.placeDetail.trim(),
-      storage_type: form.storageType,
+      place_detail: form.placeDetail.trim() || null,
+      storage_type: isFound ? form.storageType : null, // Lost는 보관 방식 없음
     })
     .select('id')
     .single();
