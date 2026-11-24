@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
 import PostDetailPage from './pages/PostDetailPage';
+import PostEditPage from './pages/PostEditPage';
 import PostRegisterPage from './pages/PostRegisterPage';
 import SignupPage from './pages/SignupPage';
 
@@ -33,7 +34,14 @@ export default function App() {
             </RequireAuth>
           }
         />
-        {/* 다른 페이지는 담당자가 추가: /posts/:id/edit ... */}
+        <Route
+          path="/posts/:id/edit"
+          element={
+            <RequireAuth>
+              <PostEditPage />
+            </RequireAuth>
+          }
+        />
         {/* 회원 전용 화면은 <RequireAuth>로 감싸기 (components/RequireAuth.tsx 참고) */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
