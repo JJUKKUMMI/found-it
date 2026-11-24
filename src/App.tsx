@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
 import RequireAuth from './components/RequireAuth';
+import ChatPage from './pages/ChatPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
@@ -32,7 +33,7 @@ export default function App() {
             </RequireAuth>
           }
         />
-        {/* 다른 페이지는 담당자가 추가: /lost/new, /found/new, /posts/:id, /login, /mypage, /chat ... */}
+        {/* 다른 페이지는 담당자가 추가: /posts/:id/edit ... */}
         {/* 회원 전용 화면은 <RequireAuth>로 감싸기 (components/RequireAuth.tsx 참고) */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
@@ -41,6 +42,22 @@ export default function App() {
           element={
             <RequireAuth>
               <MyPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/chat"
+          element={
+            <RequireAuth>
+              <ChatPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/chat/:roomId"
+          element={
+            <RequireAuth>
+              <ChatPage />
             </RequireAuth>
           }
         />

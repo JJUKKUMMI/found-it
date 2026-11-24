@@ -20,7 +20,8 @@ export default function Header() {
         <ul className="nav__menu">
           {menus.map((m) => (
             <li key={m.to}>
-              <NavLink to={m.to} end className="nav__link">
+              {/* 채팅은 /chat/:roomId에서도 선택 상태로 보이도록 end 제외 */}
+              <NavLink to={m.to} end={m.to !== '/chat'} className="nav__link">
                 {m.label}
               </NavLink>
             </li>
