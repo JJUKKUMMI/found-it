@@ -8,7 +8,8 @@
 -- 근거: Figma 08_Chat (대화 목록 + 대화창 + 읽음 표시)
 --   - 게시물 1개당 문의자별 채팅방 1개 (작성자 ↔ 문의자 1:1)
 --   - 대화 참여자 두 명만 방·메시지를 볼 수 있음
---   - 게시물은 논리 삭제라 채팅 기록이 남음. 삭제된 글의 방은 읽기만 가능
+--   - 게시물은 논리 삭제라 채팅 기록이 남음
+--   - 삭제된 글에 새 방은 만들 수 없지만, 이미 있던 방에서는 대화를 계속할 수 있음
 -- =====================================================================
 
 
@@ -98,7 +99,8 @@ create trigger chat_rooms_before_insert
   for each row execute function public.chat_rooms_before_insert();
 
 
--- 메시지 보낼 때: 보낸 사람·시각은 서버에서 정함, 삭제된 글의 방에는 보낼 수 없음
+-- 메시지 보낼 때: 보낸 사람·시각은 서버에서 정함
+--   게시물이 삭제돼도 이미 열린 방에서는 대화를 이어갈 수 있음 (물건 전달 마무리 등, 팀 결정)
 create or replace function public.chat_messages_before_insert()
 returns trigger
 language plpgsql
@@ -106,15 +108,6 @@ security definer
 set search_path = public
 as $$
 begin
-  if exists (
-    select 1
-    from public.chat_rooms r
-    join public.posts p on p.id = r.post_id
-    where r.id = new.room_id and p.status = 'deleted'
-  ) then
-    raise exception '삭제된 게시물의 채팅방에는 메시지를 보낼 수 없습니다.';
-  end if;
-
   new.sender_id  := coalesce(auth.uid(), new.sender_id);
   new.created_at := now();
   return new;
