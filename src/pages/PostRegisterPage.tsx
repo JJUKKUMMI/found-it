@@ -5,7 +5,7 @@ import FormField from '../components/FormField';
 import ImageUploader from '../components/ImageUploader';
 import LocationPicker from '../components/LocationPicker';
 import { useAuth } from '../contexts/AuthContext';
-import { createPost, PostError } from '../lib/posts';
+import { createPost, getImageUrl, PostError, updatePost } from '../lib/posts';
 import {
   CATEGORIES,
   ETC_CATEGORY,
@@ -48,6 +48,7 @@ const initialForm: PostForm = {
   date: '',
   description: '',
   images: [],
+  savedImages: [],
   location: null,
   place: '',
   placeDetail: '',
@@ -79,13 +80,20 @@ function validate(type: PostType, form: PostForm): PostFormErrors {
   return errors;
 }
 
-/** Lost·Found 게시물 등록 화면 (/lost/new, /found/new) */
-export default function PostRegisterPage({ type }: { type: PostType }) {
+interface PostRegisterPageProps {
+  type: PostType;
+  /** 있으면 수정 모드 (/posts/:id/edit) */
+  edit?: { id: number; form: PostForm };
+}
+
+/** Lost·Found 게시물 등록·수정 화면 (/lost/new, /found/new, /posts/:id/edit) */
+export default function PostRegisterPage({ type, edit }: PostRegisterPageProps) {
   const text = TEXT[type];
   const isFound = type === 'found';
+  const typeLabel = isFound ? 'Found' : 'Lost';
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [form, setForm] = useState<PostForm>(initialForm);
+  const [form, setForm] = useState<PostForm>(edit?.form ?? initialForm);
   const [errors, setErrors] = useState<PostFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -109,9 +117,15 @@ export default function PostRegisterPage({ type }: { type: PostType }) {
     setSubmitting(true);
     setSubmitError('');
     try {
-      const id = await createPost(user.uid, type, form);
-      alert(`${isFound ? 'Found' : 'Lost'} 게시물이 등록되었어요.`);
-      navigate(`/posts/${id}`, { replace: true });
+      if (edit) {
+        await updatePost(user.uid, edit.id, type, form, edit.form.savedImages);
+        alert(`${typeLabel} 게시물이 수정되었어요.`);
+        navigate(`/posts/${edit.id}`, { replace: true });
+      } else {
+        const id = await createPost(user.uid, type, form);
+        alert(`${typeLabel} 게시물이 등록되었어요.`);
+        navigate(`/posts/${id}`, { replace: true });
+      }
     } catch (err) {
       console.error(err);
       if (err instanceof PostError) {
@@ -236,6 +250,13 @@ export default function PostRegisterPage({ type }: { type: PostType }) {
               <FormField label="물품 사진" error={errors.images}>
                 <ImageUploader
                   images={form.images}
+                  saved={form.savedImages.map((path) => ({ key: path, url: getImageUrl(path) }))}
+                  onRemoveSaved={(path) =>
+                    update(
+                      'savedImages',
+                      form.savedImages.filter((p) => p !== path),
+                    )
+                  }
                   onChange={(images) => update('images', images)}
                   onError={(msg) => setErrors((prev) => ({ ...prev, images: msg }))}
                 />
@@ -318,7 +339,7 @@ export default function PostRegisterPage({ type }: { type: PostType }) {
             취소
           </button>
           <button type="submit" disabled={submitting} className="register__button register__button--submit">
-            {submitting ? '등록 중...' : text.submit}
+            {edit ? (submitting ? '수정 중...' : `${typeLabel} 수정하기`) : submitting ? '등록 중...' : text.submit}
           </button>
         </div>
       </form>

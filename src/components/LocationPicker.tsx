@@ -23,6 +23,7 @@ export default function LocationPicker({ value, onChange, invalid, clearable }: 
   const containerRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<any>(null);
   const onChangeRef = useRef(onChange);
+  const initialLocationRef = useRef(value.location); // 수정 화면: 처음 열 때 저장된 위치에 마커 표시
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -34,10 +35,12 @@ export default function LocationPicker({ value, onChange, invalid, clearable }: 
     loadKakaoMap()
       .then((kakao: any) => {
         if (cancelled || !containerRef.current) return;
-        const center = new kakao.maps.LatLng(PKNU_CENTER.lat, PKNU_CENTER.lng);
+        const initial = initialLocationRef.current;
+        const center = new kakao.maps.LatLng(initial?.lat ?? PKNU_CENTER.lat, initial?.lng ?? PKNU_CENTER.lng);
         const map = new kakao.maps.Map(containerRef.current, { center, level: 3 });
         const marker = new kakao.maps.Marker({ position: center });
         markerRef.current = marker;
+        if (initial) marker.setMap(map);
         const geocoder = new kakao.maps.services.Geocoder();
 
         kakao.maps.event.addListener(map, 'click', (e: any) => {

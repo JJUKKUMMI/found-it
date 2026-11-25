@@ -2,10 +2,18 @@ import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { MAX_IMAGE_SIZE_MB, MAX_IMAGES } from '../constants/post';
 import './ImageUploader.css';
 
+/** 이미 저장된 사진 (게시물 수정 시) */
+export interface SavedImage {
+  key: string; // 저장소 경로
+  url: string;
+}
+
 interface ImageUploaderProps {
-  images: File[];
+  images: File[]; // 새로 올릴 사진
   onChange: (images: File[]) => void;
   onError?: (message: string) => void;
+  saved?: SavedImage[];
+  onRemoveSaved?: (key: string) => void;
 }
 
 function ImageIcon() {
@@ -20,7 +28,8 @@ function ImageIcon() {
 }
 
 /** 물품 사진 업로드 (클릭 / 드래그앤드롭, 최대 MAX_IMAGES장) */
-export default function ImageUploader({ images, onChange, onError }: ImageUploaderProps) {
+export default function ImageUploader({ images, onChange, onError, saved = [], onRemoveSaved }: ImageUploaderProps) {
+  const total = saved.length + images.length;
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -37,8 +46,9 @@ export default function ImageUploader({ images, onChange, onError }: ImageUpload
     if (imageFiles.some((f) => f.size > limit)) onError?.(`사진은 한 장당 ${MAX_IMAGE_SIZE_MB}MB 이하만 올릴 수 있어요.`);
 
     const next = [...images, ...imageFiles.filter((f) => f.size <= limit)];
-    if (next.length > MAX_IMAGES) onError?.(`사진은 최대 ${MAX_IMAGES}장까지 올릴 수 있어요.`);
-    onChange(next.slice(0, MAX_IMAGES));
+    const room = MAX_IMAGES - saved.length; // 저장된 사진을 뺀 남은 자리
+    if (next.length > room) onError?.(`사진은 최대 ${MAX_IMAGES}장까지 올릴 수 있어요.`);
+    onChange(next.slice(0, Math.max(room, 0)));
   };
 
   const handleDrop = (e: DragEvent) => {
@@ -59,19 +69,32 @@ export default function ImageUploader({ images, onChange, onError }: ImageUpload
       onDrop={handleDrop}
       className={`image-uploader ${dragging ? 'is-dragging' : ''}`}
     >
-      {images.length === 0 ? (
+      {total === 0 ? (
         <button type="button" onClick={openPicker} className="image-uploader__empty">
           <ImageIcon />
           사진을 업로드해 주세요.
         </button>
       ) : (
         <div className="image-uploader__list">
-          {previews.map((url, i) => (
-            <div key={url} className="image-uploader__item">
+          {saved.map(({ key, url }, i) => (
+            <div key={key} className="image-uploader__item">
               <img src={url} alt={`물품 사진 ${i + 1}`} />
               <button
                 type="button"
                 aria-label={`사진 ${i + 1} 삭제`}
+                onClick={() => onRemoveSaved?.(key)}
+                className="image-uploader__remove"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {previews.map((url, i) => (
+            <div key={url} className="image-uploader__item">
+              <img src={url} alt={`물품 사진 ${saved.length + i + 1}`} />
+              <button
+                type="button"
+                aria-label={`사진 ${saved.length + i + 1} 삭제`}
                 onClick={() => onChange(images.filter((_, idx) => idx !== i))}
                 className="image-uploader__remove"
               >
@@ -79,10 +102,10 @@ export default function ImageUploader({ images, onChange, onError }: ImageUpload
               </button>
             </div>
           ))}
-          {images.length < MAX_IMAGES && (
+          {total < MAX_IMAGES && (
             <button type="button" onClick={openPicker} className="image-uploader__add">
               <ImageIcon />
-              {images.length}/{MAX_IMAGES}
+              {total}/{MAX_IMAGES}
             </button>
           )}
         </div>
