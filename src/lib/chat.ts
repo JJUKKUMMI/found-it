@@ -4,7 +4,7 @@
  *
  * - 게시물 1개당 문의자별 방 1개. 참여자(작성자·문의자)는 DB가 정함
  * - 새 메시지·읽음 변경은 Realtime(postgres_changes)으로 받음. RLS 때문에 참여자에게만 전달됨
- * - 삭제된 게시물의 방은 읽기만 가능 (DB가 메시지 등록을 막음)
+ * - 삭제된 게시물에는 새 방을 만들 수 없지만, 이미 있던 방에서는 대화를 계속할 수 있음
  */
 import type { PostType } from '../types/post';
 import { supabase } from './supabase';
