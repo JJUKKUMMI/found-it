@@ -1,7 +1,18 @@
 import type { Category } from '../types/post';
 import type { StorageType } from '../types/postForm';
 
-export const CATEGORIES: Category[] = ['지갑/카드', '전자기기/이어폰', '의류/잡화', '기타'];
+/** 등록·수정·홈 필터에서 같은 순서로 사용. '기타'는 항상 마지막 */
+export const CATEGORIES: Category[] = [
+  '지갑/카드',
+  '전자기기/이어폰',
+  '의류/잡화',
+  '우산/양산',
+  '열쇠/키링',
+  '가방/파우치',
+  '도서/학용품',
+  '텀블러/생활용품',
+  '기타',
+];
 
 /** 이 카테고리를 고르면 직접 입력 칸을 보여줌 */
 export const ETC_CATEGORY: Category = '기타';
