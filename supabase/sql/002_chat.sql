@@ -18,6 +18,7 @@
 --   owner_id    : 게시물 작성자 (서버가 posts.author_id로 채움)
 --   inquirer_id : 채팅을 시작한 사람 (서버가 auth.uid()로 채움)
 --   *_last_read_at : 각자 마지막으로 읽은 시각 (읽음 표시·안 읽은 수 계산용)
+--   *_left_at      : 각자 '나가기'를 누른 시각. 그 뒤로 새 메시지가 없으면 내 대화 목록에서 숨김
 -- ---------------------------------------------------------------------
 create table if not exists public.chat_rooms (
   id                    bigint generated always as identity primary key,
@@ -28,6 +29,8 @@ create table if not exists public.chat_rooms (
   last_message_at       timestamptz,
   owner_last_read_at    timestamptz,
   inquirer_last_read_at timestamptz,
+  owner_left_at         timestamptz,
+  inquirer_left_at      timestamptz,
 
   constraint chat_rooms_post_inquirer_unique unique (post_id, inquirer_id),
   constraint chat_rooms_not_self check (owner_id <> inquirer_id)
@@ -35,6 +38,10 @@ create table if not exists public.chat_rooms (
 
 create index if not exists chat_rooms_owner_idx    on public.chat_rooms (owner_id);
 create index if not exists chat_rooms_inquirer_idx on public.chat_rooms (inquirer_id);
+
+-- 나가기 기능 추가 전에 만든 표에도 칸 추가
+alter table public.chat_rooms add column if not exists owner_left_at    timestamptz;
+alter table public.chat_rooms add column if not exists inquirer_left_at timestamptz;
 
 
 -- ---------------------------------------------------------------------
@@ -89,6 +96,8 @@ begin
   new.last_message_at       := null;
   new.owner_last_read_at    := null;
   new.inquirer_last_read_at := null;
+  new.owner_left_at         := null;
+  new.inquirer_left_at      := null;
   return new;
 end;
 $$;
@@ -212,6 +221,47 @@ grant execute on function public.mark_room_read(bigint) to authenticated;
 
 
 -- ---------------------------------------------------------------------
+-- 5-1. 나가기 / 다시 들어오기
+--   나가기: 내 쪽 *_left_at = 지금 (+ 읽음 처리). 방·메시지는 지우지 않음
+--           상대가 그 뒤에 메시지를 보내면 last_message_at이 더 최근이 되어 목록에 다시 보임
+--   다시 들어오기: 게시물 상세에서 '채팅하기'로 같은 방을 다시 열 때 내 쪽 *_left_at을 비움
+--   사용 예: supabase.rpc('leave_chat_room', { p_room_id: 3 })
+-- ---------------------------------------------------------------------
+create or replace function public.leave_chat_room(p_room_id bigint)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update public.chat_rooms
+  set owner_left_at         = case when owner_id    = auth.uid() then now() else owner_left_at end,
+      inquirer_left_at      = case when inquirer_id = auth.uid() then now() else inquirer_left_at end,
+      owner_last_read_at    = case when owner_id    = auth.uid() then now() else owner_last_read_at end,
+      inquirer_last_read_at = case when inquirer_id = auth.uid() then now() else inquirer_last_read_at end
+  where id = p_room_id
+    and auth.uid() in (owner_id, inquirer_id);
+$$;
+
+create or replace function public.rejoin_chat_room(p_room_id bigint)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update public.chat_rooms
+  set owner_left_at    = case when owner_id    = auth.uid() then null else owner_left_at end,
+      inquirer_left_at = case when inquirer_id = auth.uid() then null else inquirer_left_at end
+  where id = p_room_id
+    and auth.uid() in (owner_id, inquirer_id);
+$$;
+
+revoke execute on function public.leave_chat_room(bigint)  from public, anon;
+revoke execute on function public.rejoin_chat_room(bigint) from public, anon;
+grant execute on function public.leave_chat_room(bigint)  to authenticated;
+grant execute on function public.rejoin_chat_room(bigint) to authenticated;
+
+
+-- ---------------------------------------------------------------------
 -- 6. 대화 목록 (내가 참여한 방 + 게시물·상대·마지막 메시지·안 읽은 수)
 --   사용 예: supabase.from('my_chat_rooms').select('*')
 --   삭제된 게시물은 RLS 때문에 작성자에게만 보이므로 left join (post_title이 null이면 삭제된 글)
@@ -253,7 +303,10 @@ left join lateral (
       case when r.owner_id = auth.uid() then r.owner_last_read_at else r.inquirer_last_read_at end,
       '-infinity'::timestamptz
     )
-) unread on true;
+) unread on true
+-- 내가 나간 방은 그 뒤로 새 메시지가 올 때까지 숨김
+where (case when r.owner_id = auth.uid() then r.owner_left_at else r.inquirer_left_at end) is null
+   or r.last_message_at > (case when r.owner_id = auth.uid() then r.owner_left_at else r.inquirer_left_at end);
 
 grant select on public.my_chat_rooms to authenticated;
 

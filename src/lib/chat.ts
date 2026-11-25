@@ -5,6 +5,7 @@
  * - 게시물 1개당 문의자별 방 1개. 참여자(작성자·문의자)는 DB가 정함
  * - 새 메시지·읽음 변경은 Realtime(postgres_changes)으로 받음. RLS 때문에 참여자에게만 전달됨
  * - 삭제된 게시물에는 새 방을 만들 수 없지만, 이미 있던 방에서는 대화를 계속할 수 있음
+ * - 나가기: 내 목록에서만 숨김. 상대가 새 메시지를 보내거나 내가 상세에서 다시 채팅하면 다시 보임
  */
 import type { PostType } from '../types/post';
 import { supabase } from './supabase';
@@ -129,7 +130,12 @@ export async function getOrCreateRoom(postId: number, uid: string): Promise<numb
   };
 
   const existing = await findExisting();
-  if (existing !== null) return existing;
+  if (existing !== null) {
+    // 전에 나간 방이면 다시 목록에 보이도록
+    const { error } = await sb.rpc('rejoin_chat_room', { p_room_id: existing });
+    if (error) throw error;
+    return existing;
+  }
 
   const { data, error } = await sb.from('chat_rooms').insert({ post_id: postId }).select('id').single();
   if (error) {
@@ -182,6 +188,15 @@ export async function sendMessage(roomId: number, content: string): Promise<Chat
 /** 이 방을 지금까지 읽은 것으로 표시 */
 export async function markRoomRead(roomId: number) {
   const { error } = await requireSupabase().rpc('mark_room_read', { p_room_id: roomId });
+  if (error) throw error;
+}
+
+/**
+ * 채팅방 나가기: 내 대화 목록에서 숨김 (방·메시지는 지우지 않음)
+ * 상대가 그 뒤에 메시지를 보내면 목록에 다시 나타남
+ */
+export async function leaveRoom(roomId: number) {
+  const { error } = await requireSupabase().rpc('leave_chat_room', { p_room_id: roomId });
   if (error) throw error;
 }
 

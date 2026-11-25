@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import Modal from './Modal';
 import {
   ChatError,
   MESSAGE_MAX_LENGTH,
@@ -25,16 +26,20 @@ const dayLabel = (value: string) =>
 interface Props {
   room: ChatRoom;
   myUid: string;
+  /** 나가기 확인 후 호출. 실패하면 throw */
+  onLeave: () => Promise<void>;
 }
 
 /** 대화창 (Figma 08_Chat 오른쪽) */
-export default function ChatWindow({ room, myUid }: Props) {
+export default function ChatWindow({ room, myUid, onLeave }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const roomId = room.id;
@@ -93,25 +98,57 @@ export default function ChatWindow({ room, myUid }: Props) {
     }
   };
 
+  const closeLeave = useCallback(() => setLeaveOpen(false), []);
+
+  const handleLeave = async () => {
+    setLeaving(true);
+    try {
+      await onLeave();
+      // 성공하면 부모가 /chat으로 이동하면서 이 화면이 사라짐
+    } catch (err) {
+      console.error(err);
+      alert('채팅방을 나가지 못했어요. 잠시 후 다시 시도해 주세요.');
+      setLeaving(false);
+    }
+  };
+
   const role = partnerRoleLabel(room);
   const partnerReadAt = room.partnerLastReadAt ? new Date(room.partnerLastReadAt) : null;
 
   return (
     <section className="chat-window">
       <header className="chat-window__head">
-        <p className="chat-window__partner">
-          {role && <span className="chat-window__role">{role}</span>}
-          {room.partnerNickname}
-        </p>
-        <p className="chat-window__post">
-          {room.postDeleted ? (
-            room.postTitle
-          ) : (
-            <Link to={`/posts/${room.postId}`}>{room.postTitle}</Link>
-          )}{' '}
-          관련 대화
-        </p>
+        <div className="chat-window__head-text">
+          <p className="chat-window__partner">
+            {role && <span className="chat-window__role">{role}</span>}
+            {room.partnerNickname}
+          </p>
+          <p className="chat-window__post">
+            {room.postDeleted ? (
+              room.postTitle
+            ) : (
+              <Link to={`/posts/${room.postId}`}>{room.postTitle}</Link>
+            )}{' '}
+            관련 대화
+          </p>
+        </div>
+        <button type="button" className="chat-window__leave" onClick={() => setLeaveOpen(true)}>
+          나가기
+        </button>
       </header>
+
+      {leaveOpen && (
+        <Modal
+          title="채팅방을 나가시겠어요?"
+          confirmLabel="나가기"
+          danger
+          busy={leaving}
+          onConfirm={handleLeave}
+          onClose={closeLeave}
+        >
+          대화 목록에서 사라져요. 상대방이 새 메시지를 보내면 다시 나타나요.
+        </Modal>
+      )}
 
       {room.postDeleted && (
         <p className="chat-window__notice">삭제된 게시물의 대화예요. 대화는 계속 이어갈 수 있어요.</p>

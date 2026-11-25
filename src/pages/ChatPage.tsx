@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ChatRoomList from '../components/ChatRoomList';
 import ChatWindow from '../components/ChatWindow';
 import { useAuth } from '../contexts/AuthContext';
-import { ChatError, fetchMyRooms, getOrCreateRoom, subscribeToMyRooms, type ChatRoom } from '../lib/chat';
+import { ChatError, fetchMyRooms, getOrCreateRoom, leaveRoom, subscribeToMyRooms, type ChatRoom } from '../lib/chat';
 import './ChatPage.css';
 
 /**
@@ -76,10 +76,17 @@ export default function ChatPage() {
 
   const selectedRoom = rooms.find((r) => r.id === selectedId) ?? null;
 
+  const handleLeave = async () => {
+    if (selectedId === null) return;
+    await leaveRoom(selectedId);
+    setRooms((prev) => prev.filter((r) => r.id !== selectedId)); // 목록에서 바로 빼기
+    navigate('/chat', { replace: true });
+  };
+
   let windowContent;
   if (postParam) windowContent = <p className="chat__placeholder">채팅방을 여는 중이에요...</p>;
   else if (selectedId === null) windowContent = <p className="chat__placeholder">왼쪽에서 대화를 선택해 주세요.</p>;
-  else if (selectedRoom && user) windowContent = <ChatWindow room={selectedRoom} myUid={user.uid} />;
+  else if (selectedRoom && user) windowContent = <ChatWindow room={selectedRoom} myUid={user.uid} onLeave={handleLeave} />;
   else if (loading) windowContent = <p className="chat__placeholder">대화를 불러오는 중이에요...</p>;
   else windowContent = <p className="chat__placeholder">대화를 찾을 수 없어요.</p>;
 
