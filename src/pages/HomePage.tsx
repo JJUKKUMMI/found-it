@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import CampusMap from '../components/CampusMap';
+import HomeIntro, { shouldShowIntro } from '../components/HomeIntro';
 import PostCard from '../components/PostCard';
 import { fetchActivePosts } from '../lib/postList';
 import type { Category, Post, PostType } from '../types/post';
@@ -24,6 +25,8 @@ export default function HomePage() {
   const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // 처음 들어왔을 때 보여주는 소개 화면 (로고 애니메이션)
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
 
   // Supabase에서 진행 중인 게시물 불러오기
   useEffect(() => {
@@ -46,6 +49,7 @@ export default function HomePage() {
 
   return (
     <main className="home">
+      {showIntro && <HomeIntro onClose={() => setShowIntro(false)} />}
       <section className="panel search-panel">
         <h2 className="panel__title">분실물 찾기</h2>
         <p className="panel__desc">잃어버린 물건을 캠퍼스 지도에서 찾아보세요.</p>

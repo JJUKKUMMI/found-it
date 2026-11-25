@@ -1,0 +1,98 @@
+/* 상단 바(header, z-index 100)는 그대로 보이도록 그 아래 영역만 덮는다 */
+.home-intro {
+  position: fixed;
+  top: var(--header-height);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-white);
+  background: var(--color-primary);
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 0.7s cubic-bezier(0.7, 0, 0.2, 1),
+    opacity 0.7s ease;
+}
+
+/* 클릭하면 커튼처럼 위로 걷히며 홈이 드러남 (상단 바 뒤로 들어감) */
+.home-intro.is-leaving {
+  transform: translateY(-100%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.home-intro__logo {
+  transform-origin: center center;
+  transition: transform 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* 로고 원본(높이 74px) 배치 — 크기는 .home-intro__logo 의 scale로 조절 */
+.logo-anim {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+.logo-anim__letter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.logo-anim__letter svg {
+  display: block;
+  overflow: visible;
+}
+
+.logo-anim__dot {
+  position: relative;
+  overflow: visible;
+}
+
+.logo-anim__dot svg {
+  position: absolute;
+  will-change: transform;
+}
+
+.home-intro__hint {
+  position: absolute;
+  bottom: 40px;
+  left: 0;
+  right: 0;
+  font-size: 14px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.home-intro__hint.is-visible {
+  opacity: 1;
+  animation: home-intro-hint 2.4s ease-in-out 0.6s infinite;
+}
+
+@keyframes home-intro-hint {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-intro,
+  .home-intro__logo {
+    transition: opacity 0.3s ease;
+  }
+  .home-intro.is-leaving {
+    transform: none;
+    opacity: 0;
+  }
+  .home-intro__hint.is-visible {
+    animation: none;
+  }
+}
