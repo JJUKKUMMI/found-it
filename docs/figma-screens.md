@@ -1,6 +1,7 @@
 # Found It. Figma 화면 정리
 
-- 원본: Figma 「Found It. (프로토타입은 임시)」 Page 1
+- 원본: Figma 「Found It. 디자인」 Page 1 — https://www.figma.com/design/iPnR9THIbp2Wb3QCQQTj1l/Found-It.-%EB%94%94%EC%9E%90%EC%9D%B8?node-id=0-1
+- 화면 이미지: [docs/images/figma/](images/figma/) (2026-11-26 Figma에서 PNG로 내보낸 기록용. 이후 Figma가 바뀌어도 이 이미지는 그대로)
 - 정리일: 2026-11-23
 - 프레임 18개, 대부분 PC 기준 폭 1440px (높이 900~1200px)
 - 화면을 눈으로 읽고 정리했습니다. 작은 글씨는 일부 추정이라 px·색상 값은 Figma에서 다시 확인해야 합니다.
@@ -21,25 +22,26 @@
 
 ## 화면 목록
 
-| # | 프레임 이름 | node-id | 내용 |
-|---|---|---|---|
-| 1 | 01_Main_Default | 2007:2 | 시작 화면 (큰 로고) |
-| 2 | 01_Main_Home | 1:3 | 홈: 검색 목록 + 캠퍼스 지도 |
-| 3 | 01_Main_Popup_01 | 12:59 | 홈 + Found 마커 팝업 |
-| 4 | 01_Main_Popup_02 | 12:242 | 홈 + Lost 마커 팝업 |
-| 5 | 02_Post_Detail_01 | 12:115 | Found 게시물 상세 |
-| 6 | 02_Post_Detail_02 | 12:308 | Lost 게시물 상세 |
-| 7 | 03_Found_Register | 19:478 | I Found It. 등록 |
-| 8 | 03_Lost_Register | 2001:48 | I Lost It. 등록 |
-| 9 | 05_Login | 22:573 | 로그인 |
-| 10 | 06_Signup | 22:654 | 회원가입 |
-| 11~12 | 07_MyPage (2개) | 24:691, 24:1014 | 마이페이지 (거의 같은 화면 2개) |
-| 13 | 07_MyPage_Status | 24:876 | 상태 변경 팝업 (찾는 중 선택) |
-| 14 | 07_MyPage_Status | 24:1087 | 상태 변경 팝업 (찾기 완료 선택) |
-| 15 | 07_MyPage_Status | 24:1180 | 게시물 삭제 확인 팝업 |
-| 16 | 07_Revise_Found | 2024:262 | Found 게시물 수정 |
-| 17 | 07_Revise_Lost | 2024:337 | Lost 게시물 수정 |
-| 18 | 08_Chat | 25:1424 | 채팅 |
+| # | 프레임 이름 | node-id | 내용 | 이미지 |
+|---|---|---|---|---|
+| 1 | 01_Main_Default | 2007:2 | 시작 화면 (큰 로고) | [보기](images/figma/01_Main_Default.png) |
+| 2 | 01_Main_Home | 1:3 | 홈: 검색 목록 + 캠퍼스 지도 | [보기](images/figma/01_Main_Home.png) |
+| 3 | 01_Main_Popup_01 | 12:59 | 홈 + Found 마커 팝업 | [보기](images/figma/01_Main_Popup_01.png) |
+| 4 | 01_Main_Popup_02 | 12:242 | 홈 + Lost 마커 팝업 | [보기](images/figma/01_Main_Popup_02.png) |
+| 5 | 02_Post_Detail_01 | 12:115 | Found 게시물 상세 | [보기](images/figma/02_Post_Detail_01.png) |
+| 6 | 02_Post_Detail_02 | 12:308 | Lost 게시물 상세 | [보기](images/figma/02_Post_Detail_02.png) |
+| 7 | 03_Found_Register | 19:478 | I Found It. 등록 | [보기](images/figma/03_Found_Register.png) |
+| 8 | 03_Lost_Register | 2001:48 | I Lost It. 등록 | [보기](images/figma/03_Lost_Register.png) |
+| 9 | 05_Login | 22:573 | 로그인 | [보기](images/figma/05_Login.png) |
+| 10 | 06_Signup | 22:654 | 회원가입 | [보기](images/figma/06_Signup.png) |
+| 11 | 07_MyPage | 24:691 | 마이페이지 | [보기](images/figma/07_MyPage.png) |
+| 12 | 07_MyPage | 24:1014 | 마이페이지 (상태 변경 후 `찾기 완료` 반영) | [보기](images/figma/07_MyPage_Done.png) |
+| 13 | 07_MyPage_Status | 24:876 | 상태 변경 팝업 (찾는 중 선택) | [보기](images/figma/07_MyPage_Status_01.png) |
+| 14 | 07_MyPage_Status | 24:1087 | 상태 변경 팝업 (찾기 완료 선택) | [보기](images/figma/07_MyPage_Status_02.png) |
+| 15 | 07_MyPage_Status | 24:1180 | 게시물 삭제 확인 팝업 | [보기](images/figma/07_MyPage_Status_03.png) |
+| 16 | 07_Revise_Found | 2024:262 | Found 게시물 수정 | [보기](images/figma/07_Revise_Found.png) |
+| 17 | 07_Revise_Lost | 2024:337 | Lost 게시물 수정 | [보기](images/figma/07_Revise_Lost.png) |
+| 18 | 08_Chat | 25:1424 | 채팅 | [보기](images/figma/08_Chat.png) |
 
 04번 화면은 없습니다.
 
