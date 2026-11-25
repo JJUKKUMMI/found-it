@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import CampusMap from '../components/CampusMap';
 import HomeIntro, { shouldShowIntro } from '../components/HomeIntro';
 import PostCard from '../components/PostCard';
+import { CATEGORIES } from '../constants/post';
 import { fetchActivePosts } from '../lib/postList';
 import type { Category, Post, PostType } from '../types/post';
 import './HomePage.css';
@@ -14,8 +15,6 @@ const typeTabs: { value: TypeFilter; label: string }[] = [
   { value: 'lost', label: 'Lost' },
   { value: 'found', label: 'Found' },
 ];
-
-const categories: Category[] = ['지갑/카드', '전자기기/이어폰', '의류/잡화', '기타'];
 
 export default function HomePage() {
   const [keyword, setKeyword] = useState('');
@@ -84,7 +83,7 @@ export default function HomePage() {
           <div className="result-bar__filters">
             <select value={category} onChange={(e) => setCategory(e.target.value as Category | 'all')}>
               <option value="all">전체</option>
-              {categories.map((c) => (
+              {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
