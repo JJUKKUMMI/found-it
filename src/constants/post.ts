@@ -5,6 +5,7 @@ import type { StorageType } from '../types/postForm';
 export const CATEGORIES: Category[] = [
   '지갑/카드',
   '전자기기/이어폰',
+  '충전기/보조배터리',
   '의류/잡화',
   '우산/양산',
   '열쇠/키링',

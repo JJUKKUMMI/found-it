@@ -21,7 +21,7 @@ create table if not exists public.posts (
   title         text not null check (char_length(title) between 1 and 50),
   item_name     text not null check (char_length(item_name) >= 1),
   category      text not null constraint posts_category_check
-                check (category in ('지갑/카드', '전자기기/이어폰', '의류/잡화', '우산/양산', '열쇠/키링',
+                check (category in ('지갑/카드', '전자기기/이어폰', '충전기/보조배터리', '의류/잡화', '우산/양산', '열쇠/키링',
                                     '가방/파우치', '도서/학용품', '텀블러/생활용품', '기타')),
   category_etc  text check (char_length(category_etc) <= 20), -- '기타'일 때 직접 입력
   description   text not null check (char_length(description) between 1 and 1000),
@@ -67,7 +67,7 @@ create table if not exists public.posts (
 --   항목을 바꿀 때는 위 표 정의, 이 부분, src/constants/post.ts의 CATEGORIES를 함께 고칠 것
 alter table public.posts drop constraint if exists posts_category_check;
 alter table public.posts add constraint posts_category_check
-  check (category in ('지갑/카드', '전자기기/이어폰', '의류/잡화', '우산/양산', '열쇠/키링',
+  check (category in ('지갑/카드', '전자기기/이어폰', '충전기/보조배터리', '의류/잡화', '우산/양산', '열쇠/키링',
                       '가방/파우치', '도서/학용품', '텀블러/생활용품', '기타'));
 
 create index if not exists posts_list_idx   on public.posts (status, type, created_at desc);
