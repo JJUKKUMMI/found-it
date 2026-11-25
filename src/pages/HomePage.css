@@ -127,6 +127,12 @@
     padding: 12px;
   }
 
+  /* 게시물이 많아도 지도까지 스크롤이 길어지지 않도록 목록 높이를 제한하고 안에서 스크롤 */
+  .post-list {
+    max-height: min(520px, 60vh);
+    padding-right: 4px;
+  }
+
   .campus-map {
     min-height: 320px;
   }
