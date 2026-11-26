@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import FoundItLogo from './FoundItLogo';
 import './Header.css';
 
 const menus = [
@@ -15,7 +16,9 @@ export default function Header() {
   return (
     <header className="header">
       <nav className="nav">
-        <Link to="/" className="nav__logo">Found It.</Link>
+        <Link to="/" className="nav__logo" aria-label="Found It. 홈">
+          <FoundItLogo className="nav__logo-img" title="" />
+        </Link>
 
         <ul className="nav__menu">
           {menus.map((m) => (

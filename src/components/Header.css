@@ -17,10 +17,17 @@
 }
 
 .nav__logo {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--color-primary);
-  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--color-primary); /* 로고 SVG가 이 색을 따름 */
+}
+
+/* 로고 이미지(SVG) — 높이만 정하면 너비는 비율대로 */
+.nav__logo-img {
+  display: block;
+  height: 20px;
+  width: auto;
 }
 
 .nav__menu {
