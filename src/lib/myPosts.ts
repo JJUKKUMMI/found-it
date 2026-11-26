@@ -26,7 +26,7 @@ export interface MyPost {
   storageType: StorageType | null; // Found 보관 방식
   /** 화면 표시용 상태. 30일이 지났지만 자동 만료 작업(1시간 간격) 전인 Found도 'expired'로 본다 */
   status: Exclude<PostStatus, 'deleted'>;
-  /** DB에 아직 active로 남아 있는 만료 글 (재활성화는 자동 만료 작업 후 가능) */
+  /** DB에 아직 active로 남아 있는 만료 글 (재활성화 시 만료 처리 후 바로 재활성화) */
   expiryPending: boolean;
 }
 
@@ -98,7 +98,12 @@ async function updateStatus(id: number, status: PostStatus) {
 export const completePost = (id: number) => updateStatus(id, 'done');
 
 /** 진행 중으로 되돌리기: 만료된 Found 재활성화(FR-POST-07), 완료 취소 */
-export const reactivatePost = (id: number) => updateStatus(id, 'active');
+export async function reactivatePost(id: number, expiryPending = false) {
+  // 30일이 지났지만 자동 만료 작업(1시간 간격) 전이라 DB에 아직 active로 남은 글은
+  // 먼저 만료로 바꾼 뒤 재활성화한다 (기다리지 않고 바로 재활성화)
+  if (expiryPending) await updateStatus(id, 'expired');
+  await updateStatus(id, 'active');
+}
 
 /** 삭제 (FR-POST-04, 논리 삭제) */
 export const deletePost = (id: number) => updateStatus(id, 'deleted');

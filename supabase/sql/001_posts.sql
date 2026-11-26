@@ -119,7 +119,7 @@ begin
     or (old.status = 'done'    and new.status in ('active', 'deleted'))                    -- 완료 취소(실수 방지, 팀 결정), 완료 후 삭제
     or (old.type = 'found' and old.status = 'expired' and new.status in ('active', 'deleted')) -- 재활성화, 삭제
     or (old.type = 'found' and old.status = 'active'  and new.status = 'expired'
-        and auth.uid() is null)                                                            -- 30일 자동 만료 (서버 작업만)
+        and old.expires_at <= now())                                                       -- 30일 만료 (자동 작업 또는 작성자가 재활성화 직전에)
   ) then
     raise exception '허용되지 않는 상태 변경입니다: % → %', old.status, new.status;
   end if;
