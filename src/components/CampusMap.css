@@ -65,25 +65,46 @@
 .marker--mixed { background: linear-gradient(90deg, var(--color-primary) 50%, var(--color-found) 50%); }
 
 .map-popup {
+  box-sizing: border-box;
   width: 240px;
   padding: 14px 16px;
   background: var(--color-white);
   border-radius: var(--radius);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  /* 지도 오버레이가 nowrap을 물려줘도 팝업 안에서는 줄바꿈되게 */
+  white-space: normal;
 }
 
+/* 긴 제목은 두 줄까지 보이고 나머지는 … 처리 */
 .map-popup__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   margin: 10px 0 14px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .map-popup__footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
   font-size: 11px;
   color: var(--color-text-sub);
+}
+
+/* 장소·날짜가 길면 상세보기 링크를 밀어내지 않고 … 처리 */
+.map-popup__footer > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .map-popup__link {
