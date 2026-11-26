@@ -51,6 +51,7 @@ export default function PostDetailPage() {
 
   const handleChat = () => {
     if (!user) {
+      alert('로그인이 필요한 서비스입니다.'); // 다른 회원 전용 화면(RequireAuth)과 같은 안내
       navigate('/login', { state: { from: { pathname: `/posts/${post.id}`, search: '' } } });
       return;
     }
