@@ -111,6 +111,8 @@
 
 .my-posts__head {
   display: flex;
+  flex-wrap: wrap; /* 좁은 화면에서 필터가 다음 줄로 */
+  gap: 8px 16px;
   align-items: center;
   justify-content: space-between;
 }
@@ -123,6 +125,12 @@
 .my-posts__title span {
   margin-left: 4px;
   color: var(--color-primary);
+}
+
+.my-posts__filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .my-posts__sort {
