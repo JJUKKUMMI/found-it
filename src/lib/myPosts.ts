@@ -7,7 +7,7 @@
  * - 재활성화는 만료(expired)된 Found만 가능
  * - Found를 재활성화하거나 완료를 취소하면 만료일은 DB가 지금 + 30일로 다시 정함
  */
-import type { PostType } from '../types/post';
+import type { Category, PostType } from '../types/post';
 import type { StorageType } from '../types/postForm';
 import { getImageUrl } from './posts';
 import { supabase } from './supabase';
@@ -19,6 +19,7 @@ export interface MyPost {
   type: PostType;
   title: string;
   itemName: string;
+  category: Category;
   place: string;
   date: string; // YYYY-MM-DD (분실·습득 날짜, 없으면 등록일)
   createdAt: string;
@@ -35,6 +36,7 @@ interface MyPostRow {
   type: PostType;
   title: string;
   item_name: string;
+  category: Category;
   event_date: string | null;
   image_paths: string[] | null;
   place_name: string | null;
@@ -60,6 +62,7 @@ function toMyPost(row: MyPostRow): MyPost {
     type: row.type,
     title: row.title,
     itemName: row.item_name,
+    category: row.category,
     place: row.place_detail || row.place_name || '위치 정보 없음',
     date: row.event_date ?? row.created_at.slice(0, 10),
     createdAt: row.created_at,
@@ -74,7 +77,7 @@ function toMyPost(row: MyPostRow): MyPost {
 export async function fetchMyPosts(uid: string): Promise<MyPost[]> {
   const { data, error } = await requireSupabase()
     .from('posts')
-    .select('id, type, title, item_name, event_date, image_paths, place_name, place_detail, storage_type, status, expires_at, created_at')
+    .select('id, type, title, item_name, category, event_date, image_paths, place_name, place_detail, storage_type, status, expires_at, created_at')
     .eq('author_id', uid)
     .neq('status', 'deleted')
     .order('created_at', { ascending: false });

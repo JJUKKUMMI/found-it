@@ -4,7 +4,8 @@ import Badge, { shortDate, statusLabel } from '../components/Badge';
 import Modal from '../components/Modal';
 import { useAuth } from '../contexts/AuthContext';
 import { MyPostError, completePost, deletePost, fetchMyPosts, reactivatePost, type MyPost } from '../lib/myPosts';
-import type { PostType } from '../types/post';
+import { CATEGORIES } from '../constants/post';
+import type { Category, PostType } from '../types/post';
 import './MyPage.css';
 
 type TypeFilter = 'all' | PostType;
@@ -34,6 +35,7 @@ export default function MyPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [type, setType] = useState<TypeFilter>('all');
+  const [category, setCategory] = useState<Category | 'all'>('all');
   const [sort, setSort] = useState<SortOrder>('latest');
 
   const [modal, setModal] = useState<ModalState>(null);
@@ -70,10 +72,11 @@ export default function MyPage() {
     () =>
       posts
         .filter((p) => type === 'all' || p.type === type)
+        .filter((p) => category === 'all' || p.category === category)
         .sort((a, b) =>
           sort === 'latest' ? b.createdAt.localeCompare(a.createdAt) : a.createdAt.localeCompare(b.createdAt),
         ),
-    [posts, type, sort],
+    [posts, type, category, sort],
   );
 
   const openModal = (kind: NonNullable<ModalState>['kind'], post: MyPost) => {
@@ -162,15 +165,30 @@ export default function MyPage() {
             <h2 className="my-posts__title">
               내 게시물 <span>{counts.total}건</span>
             </h2>
-            <select
-              className="my-posts__sort"
-              aria-label="정렬"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortOrder)}
-            >
-              <option value="latest">최신순</option>
-              <option value="oldest">오래된순</option>
-            </select>
+            <div className="my-posts__filters">
+              <select
+                className="my-posts__sort"
+                aria-label="카테고리"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as Category | 'all')}
+              >
+                <option value="all">전체</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="my-posts__sort"
+                aria-label="정렬"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortOrder)}
+              >
+                <option value="latest">최신순</option>
+                <option value="oldest">오래된순</option>
+              </select>
+            </div>
           </div>
 
           <div className="my-posts__tabs">
@@ -193,7 +211,9 @@ export default function MyPage() {
               {loadError}
             </p>
           ) : visiblePosts.length === 0 ? (
-            <p className="my-posts__empty">등록한 게시물이 없어요.</p>
+            <p className="my-posts__empty">
+              {posts.length === 0 ? '등록한 게시물이 없어요.' : '조건에 맞는 게시물이 없어요.'}
+            </p>
           ) : (
             <ul className="my-posts__list">
               {visiblePosts.map((post) => (
