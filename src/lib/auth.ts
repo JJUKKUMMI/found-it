@@ -35,6 +35,20 @@ function toUser(u: SupabaseUser): User {
   return { uid: u.id, id: String(meta.login_id ?? ''), nickname: String(meta.nickname ?? '') };
 }
 
+/**
+ * 프로필(profiles 행)이 있는지 확인
+ * DB 초기화로 profiles만 비워지고 로그인 계정(auth.users)은 남은 경우를 걸러낸다
+ * (프로필이 없으면 게시물·채팅에서 외래키 오류가 남)
+ * @returns true 있음 / false 없음 / null 확인 실패(네트워크 등)
+ */
+async function hasProfile(uid: string): Promise<boolean | null> {
+  const { data, error } = await supabase!.from('profiles').select('id').eq('id', uid).maybeSingle();
+  if (error) return null;
+  return data !== null;
+}
+
+const MSG_NO_PROFILE = '계정 정보를 찾을 수 없어요. 다시 회원가입해 주세요.';
+
 async function isTakenInProfiles(column: 'login_id' | 'nickname', value: string) {
   const { count, error } = await supabase!.from('profiles').select('id', { count: 'exact', head: true }).eq(column, value);
   if (error) throw error;
@@ -68,6 +82,10 @@ const supabaseApi = {
       if (error.code === 'invalid_credentials') throw new AuthError(MSG_INVALID_LOGIN);
       throw error;
     }
+    if ((await hasProfile(data.user.id)) === false) {
+      await supabase!.auth.signOut({ scope: 'local' });
+      throw new AuthError(MSG_NO_PROFILE);
+    }
     return toUser(data.user);
   },
 
@@ -77,7 +95,24 @@ const supabaseApi = {
 
   async getCurrentUser() {
     const { data } = await supabase!.auth.getSession();
-    return data.session ? toUser(data.session.user) : null;
+    if (!data.session) return null;
+
+    // 1. 저장된 로그인이 아직 있는 계정인지 서버에 확인
+    //    (getSession은 브라우저 저장값만 봐서, 계정이 지워져도 토큰 만료(약 1시간)까지 통과됨)
+    const { data: checked, error } = await supabase!.auth.getUser();
+    if (error && (error.status === 401 || error.status === 403 || error.code === 'user_not_found')) {
+      await supabase!.auth.signOut({ scope: 'local' });
+      return null;
+    }
+    // 인터넷이 잠깐 끊긴 경우 등은 저장된 정보로 그대로 진행
+    const user = checked.user ?? data.session.user;
+
+    // 2. 로그인 계정은 있는데 프로필이 없는 경우 (profiles만 초기화된 경우)
+    if ((await hasProfile(user.id)) === false) {
+      await supabase!.auth.signOut({ scope: 'local' });
+      return null;
+    }
+    return toUser(user);
   },
 
   /** 토큰 만료 등으로 세션이 끊겼을 때 알림 */
