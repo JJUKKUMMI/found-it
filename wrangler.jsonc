@@ -1,0 +1,11 @@
+// Cloudflare Workers 배포 설정 (npx wrangler deploy가 읽음)
+{
+  "name": "found-it",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    // npm run build 결과물
+    "directory": "./dist",
+    // /posts/3 같은 주소에서 새로고침해도 index.html로 연결 (React Router)
+    "not_found_handling": "single-page-application"
+  }
+}
