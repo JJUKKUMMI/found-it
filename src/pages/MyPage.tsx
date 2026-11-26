@@ -298,10 +298,10 @@ export default function MyPage() {
           </fieldset>
           <p className="status-form__note">
             {nextStatus === 'done'
-              ? '찾기 완료로 바꾸면 홈·검색·지도에서 내려가요. 필요하면 다시 되돌릴 수 있어요.'
+              ? `'찾기 완료'로 바꾸면 홈·검색·지도에서 내려가요. 필요하면 다시 되돌릴 수 있어요.`
               : modal.post.type === 'found'
-                ? '진행 중으로 바꾸면 홈·검색·지도에 다시 표시되고, 지금부터 30일 동안 게시돼요.'
-                : '진행 중으로 바꾸면 홈·검색·지도에 다시 표시돼요.'}
+                ? `'${statusLabel(modal.post.type, modal.post.storageType)}'으로 바꾸면 홈·검색·지도에 다시 표시되고, 지금부터 30일 동안 게시돼요.`
+                : `'${statusLabel(modal.post.type, modal.post.storageType)}'으로 바꾸면 홈·검색·지도에 다시 표시돼요.`}
           </p>
         </Modal>
       )}
