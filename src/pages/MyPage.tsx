@@ -90,7 +90,7 @@ export default function MyPage() {
       if (modal.kind === 'status') {
         await (nextStatus === 'done' ? completePost(modal.post.id) : reactivatePost(modal.post.id));
       }
-      if (modal.kind === 'reactivate') await reactivatePost(modal.post.id);
+      if (modal.kind === 'reactivate') await reactivatePost(modal.post.id, modal.post.expiryPending);
       if (modal.kind === 'delete') await deletePost(modal.post.id);
       setModal(null);
       await load();
@@ -227,10 +227,7 @@ export default function MyPage() {
                     {post.status === 'expired' && post.type === 'found' && (
                       <button
                         type="button"
-                        className="my-post__button my-post__button--status"
-                        disabled={post.expiryPending}
-                        title={post.expiryPending ? '만료 처리가 끝나면(최대 1시간) 재활성화할 수 있어요.' : undefined}
-                        onClick={() => openModal('reactivate', post)}
+                        className="my-post__button my-post__button--status"                        onClick={() => openModal('reactivate', post)}
                       >
                         재활성화
                       </button>
