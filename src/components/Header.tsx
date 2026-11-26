@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import FoundItLogo from './FoundItLogo';
 import './Header.css';
 
 const menus = [
@@ -15,12 +16,15 @@ export default function Header() {
   return (
     <header className="header">
       <nav className="nav">
-        <Link to="/" className="nav__logo">Found It.</Link>
+        <Link to="/" className="nav__logo" aria-label="Found It. 홈">
+          <FoundItLogo className="nav__logo-img" title="" />
+        </Link>
 
         <ul className="nav__menu">
           {menus.map((m) => (
             <li key={m.to}>
-              <NavLink to={m.to} end className="nav__link">
+              {/* 채팅은 /chat/:roomId에서도 선택 상태로 보이도록 end 제외 */}
+              <NavLink to={m.to} end={m.to !== '/chat'} className="nav__link">
                 {m.label}
               </NavLink>
             </li>

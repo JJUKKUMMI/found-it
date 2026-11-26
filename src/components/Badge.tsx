@@ -10,7 +10,7 @@ export default function Badge({ type }: { type: PostType }) {
 export const STORAGE_STATUS: Record<StorageType, string> = {
   keeping: '보관 중',
   left_at_found_place: '발견 장소에 있음',
-  left_at_detail_place: '다른 장소에 맡김',
+  left_at_detail_place: '상세 위치에 둠',
 };
 
 /** 카드·상세 상단의 상태 문구. Lost는 '찾는 중', Found는 보관 방식에 따라 다름 */

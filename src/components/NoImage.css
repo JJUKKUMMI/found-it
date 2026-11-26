@@ -1,0 +1,16 @@
+.no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #f0f3f8;
+}
+
+/* 큰 사진 칸에서는 상자 너비의 44% (시안 비율), 작은 썸네일에서는 최대 60%까지만 키움 */
+.no-image__logo {
+  display: block;
+  width: max(44%, min(60%, 44px));
+  height: auto;
+  color: #c4c9d6;
+}

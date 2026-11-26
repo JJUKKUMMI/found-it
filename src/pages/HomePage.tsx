@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import CampusMap from '../components/CampusMap';
+import HomeIntro, { shouldShowIntro } from '../components/HomeIntro';
 import PostCard from '../components/PostCard';
+import { CATEGORIES } from '../constants/post';
 import { fetchActivePosts } from '../lib/postList';
 import type { Category, Post, PostType } from '../types/post';
 import './HomePage.css';
@@ -14,8 +16,6 @@ const typeTabs: { value: TypeFilter; label: string }[] = [
   { value: 'found', label: 'Found' },
 ];
 
-const categories: Category[] = ['지갑/카드', '전자기기/이어폰', '의류/잡화', '기타'];
-
 export default function HomePage() {
   const [keyword, setKeyword] = useState('');
   const [type, setType] = useState<TypeFilter>('all');
@@ -24,6 +24,8 @@ export default function HomePage() {
   const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // 처음 들어왔을 때 보여주는 소개 화면 (로고 애니메이션)
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
 
   // Supabase에서 진행 중인 게시물 불러오기
   useEffect(() => {
@@ -46,6 +48,7 @@ export default function HomePage() {
 
   return (
     <main className="home">
+      {showIntro && <HomeIntro onClose={() => setShowIntro(false)} />}
       <section className="panel search-panel">
         <h2 className="panel__title">분실물 찾기</h2>
         <p className="panel__desc">잃어버린 물건을 캠퍼스 지도에서 찾아보세요.</p>
@@ -80,7 +83,7 @@ export default function HomePage() {
           <div className="result-bar__filters">
             <select value={category} onChange={(e) => setCategory(e.target.value as Category | 'all')}>
               <option value="all">전체</option>
-              {categories.map((c) => (
+              {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

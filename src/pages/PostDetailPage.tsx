@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Badge, { STORAGE_STATUS, statusLabel } from '../components/Badge';
 import LocationMap from '../components/LocationMap';
+import NoImage from '../components/NoImage';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchPostDetail, type PostDetail, type PostStatus } from '../lib/postDetail';
 import './PostDetailPage.css';
@@ -90,11 +91,7 @@ export default function PostDetailPage() {
               {post.imageUrls.length > 0 ? (
                 <img src={post.imageUrls[imageIndex]} alt={post.itemName} />
               ) : (
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <circle cx="9" cy="10" r="2" />
-                  <path d="m21 16-5-5-9 9" />
-                </svg>
+                <NoImage />
               )}
             </div>
             {post.imageUrls.length > 1 && (
