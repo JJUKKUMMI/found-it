@@ -99,12 +99,22 @@
   color: var(--color-text-sub);
 }
 
-/* 장소·날짜가 길면 상세보기 링크를 밀어내지 않고 … 처리 */
-.map-popup__footer > span {
+/* 장소·날짜: 장소가 길면 … 처리하되 날짜는 항상 보이게 (상세보기 링크도 밀어내지 않음) */
+.map-popup__info {
+  display: flex;
+  min-width: 0;
+}
+
+.map-popup__place {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.map-popup__date {
+  flex-shrink: 0;
+  white-space: pre; /* 앞의 ' · ' 공백 유지 */
 }
 
 .map-popup__link {
@@ -184,7 +194,4 @@
   max-width: 100%;
   font-size: 11px;
   color: var(--color-text-sub);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
