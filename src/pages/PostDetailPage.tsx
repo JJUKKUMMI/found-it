@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Badge, { STORAGE_STATUS, statusLabel } from '../components/Badge';
 import LocationMap from '../components/LocationMap';
 import NoImage from '../components/NoImage';
+import PostOwnerActions, { type OwnerAction } from '../components/PostOwnerActions';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchPostDetail, type PostDetail, type PostStatus } from '../lib/postDetail';
 import './PostDetailPage.css';
@@ -25,6 +26,7 @@ export default function PostDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [imageIndex, setImageIndex] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0); // 작성자가 상태를 바꾸면 다시 불러오기
 
   useEffect(() => {
     const postId = Number(id);
@@ -37,7 +39,7 @@ export default function PostDetailPage() {
       .then(setPost)
       .catch(() => setError('게시물을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, reloadKey]);
 
   if (loading) return <Message text="게시물을 불러오는 중이에요..." />;
   if (error) return <Message text={error} />;
@@ -48,6 +50,17 @@ export default function PostDetailPage() {
   const verb = isFound ? '습득' : '분실';
   const place = post.placeDetail || post.placeName || '위치 정보 없음';
   const canChat = post.status !== 'deleted' && !isMine;
+
+  // 30일이 지났지만 자동 만료 작업(1시간 간격) 전이라 DB에 아직 active로 남은 Found
+  const expiryPending = post.status === 'active' && !!post.expiresAt && new Date(post.expiresAt) <= new Date();
+
+  const handleOwnerChanged = (action: OwnerAction) => {
+    if (action === 'delete') {
+      navigate('/mypage', { replace: true }); // 삭제한 글은 다시 볼 일이 없으니 마이페이지로
+      return;
+    }
+    setReloadKey((k) => k + 1);
+  };
 
   const handleChat = () => {
     if (!user) {
@@ -127,6 +140,21 @@ export default function PostDetailPage() {
               </button>
             )}
             {isMine && <p className="detail__mine">내가 작성한 게시물이에요.</p>}
+            {isMine && post.status !== 'deleted' && (
+              <div className="detail__owner">
+                <PostOwnerActions
+                  post={{
+                    id: post.id,
+                    type: post.type,
+                    title: post.title,
+                    storageType: post.storageType,
+                    status: expiryPending ? 'expired' : post.status,
+                    expiryPending,
+                  }}
+                  onChanged={handleOwnerChanged}
+                />
+              </div>
+            )}
           </div>
         </section>
 

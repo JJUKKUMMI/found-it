@@ -159,6 +159,11 @@
   color: var(--color-text-sub);
 }
 
+/* 작성자 버튼 (버튼 모양은 components/PostOwnerActions.css, 마이페이지와 공통) */
+.detail__owner {
+  margin-top: 12px;
+}
+
 /* ----- 상세 설명, 위치 ----- */
 .detail__section {
   padding-top: 28px;

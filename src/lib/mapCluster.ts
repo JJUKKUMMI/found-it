@@ -6,9 +6,10 @@ export const MARKER_SIZE_PX = 22;
 
 /**
  * 화면상 핀 중심 거리가 이 값(px) 이하면 하나로 묶는다.
- * 10px ≈ 핀 크기(22px)의 절반 정도 겹친 상태. 확대할수록 같은 10px이 더 짧은 실제 거리가 된다.
+ * 15px ≈ 핀 크기(22px)의 1/3 정도 겹친 상태. 확대할수록 같은 15px이 더 짧은 실제 거리가 된다.
+ * (10px은 거의 붙은 핀이 따로 보여 휴대폰에서 누르기 어려워 15px로 조정, #56)
  */
-export const CLUSTER_RADIUS_PX = 10;
+export const CLUSTER_RADIUS_PX = 15;
 
 export interface PostCluster {
   /** 묶인 게시물 id를 이어 붙인 값 (React key · 선택 비교용) */
