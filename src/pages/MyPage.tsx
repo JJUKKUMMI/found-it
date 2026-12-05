@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Badge, { shortDate, statusLabel } from '../components/Badge';
-import Modal from '../components/Modal';
+import PostOwnerActions from '../components/PostOwnerActions';
 import { useAuth } from '../contexts/AuthContext';
-import { MyPostError, completePost, deletePost, fetchMyPosts, reactivatePost, type MyPost } from '../lib/myPosts';
+import { MyPostError, fetchMyPosts, type MyPost } from '../lib/myPosts';
 import { CATEGORIES } from '../constants/post';
 import type { Category, PostType } from '../types/post';
 import './MyPage.css';
 
 type TypeFilter = 'all' | PostType;
 type SortOrder = 'latest' | 'oldest';
-
-/** 팝업 종류: 상태 변경(진행 중 ↔ 완료) / 재활성화(만료된 Found) / 삭제 */
-type ModalState = { kind: 'status' | 'reactivate' | 'delete'; post: MyPost } | null;
 
 const typeTabs: { value: TypeFilter; label: string }[] = [
   { value: 'all', label: '전체' },
@@ -37,10 +34,6 @@ export default function MyPage() {
   const [type, setType] = useState<TypeFilter>('all');
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [sort, setSort] = useState<SortOrder>('latest');
-
-  const [modal, setModal] = useState<ModalState>(null);
-  const [nextStatus, setNextStatus] = useState<'active' | 'done'>('active');
-  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -78,32 +71,6 @@ export default function MyPage() {
         ),
     [posts, type, category, sort],
   );
-
-  const openModal = (kind: NonNullable<ModalState>['kind'], post: MyPost) => {
-    setNextStatus(post.status === 'done' ? 'done' : 'active'); // 현재 상태를 선택한 채로 열기
-    setModal({ kind, post });
-  };
-
-  const closeModal = useCallback(() => setModal(null), []);
-
-  const handleConfirm = async () => {
-    if (!modal) return;
-    setBusy(true);
-    try {
-      if (modal.kind === 'status') {
-        await (nextStatus === 'done' ? completePost(modal.post.id) : reactivatePost(modal.post.id));
-      }
-      if (modal.kind === 'reactivate') await reactivatePost(modal.post.id, modal.post.expiryPending);
-      if (modal.kind === 'delete') await deletePost(modal.post.id);
-      setModal(null);
-      await load();
-    } catch (err) {
-      console.error(err);
-      alert(err instanceof MyPostError ? err.message : '처리 중 오류가 발생했어요. 다시 시도해 주세요.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleLogout = async () => {
     // 먼저 홈으로 이동해야 회원 전용 화면의 '로그인 필요' 안내가 뜨지 않음
@@ -234,100 +201,13 @@ export default function MyPage() {
                     </div>
                   </Link>
 
-                  <div className="my-post__actions">
-                    {(post.status === 'active' || post.status === 'done') && (
-                      <button
-                        type="button"
-                        className="my-post__button my-post__button--status"
-                        onClick={() => openModal('status', post)}
-                      >
-                        상태 변경
-                      </button>
-                    )}
-                    {post.status === 'expired' && post.type === 'found' && (
-                      <button
-                        type="button"
-                        className="my-post__button my-post__button--status"                        onClick={() => openModal('reactivate', post)}
-                      >
-                        재활성화
-                      </button>
-                    )}
-                    <Link to={`/posts/${post.id}/edit`} className="my-post__button my-post__button--edit">
-                      수정
-                    </Link>
-                    <button
-                      type="button"
-                      className="my-post__button my-post__button--delete"
-                      onClick={() => openModal('delete', post)}
-                    >
-                      삭제
-                    </button>
-                  </div>
+                  <PostOwnerActions post={post} onChanged={load} />
                 </li>
               ))}
             </ul>
           )}
         </section>
       </div>
-
-      {modal?.kind === 'status' && (
-        <Modal
-          title="게시물 상태 변경"
-          confirmLabel="변경하기"
-          busy={busy}
-          confirmDisabled={nextStatus === (modal.post.status === 'done' ? 'done' : 'active')}
-          onConfirm={handleConfirm}
-          onClose={closeModal}
-        >
-          <p className="status-form__post">{modal.post.title}</p>
-          <fieldset className="status-form">
-            <legend className="status-form__legend">변경할 상태</legend>
-            <label className="status-form__option">
-              <input
-                type="radio"
-                name="nextStatus"
-                checked={nextStatus === 'active'}
-                onChange={() => setNextStatus('active')}
-              />
-              {statusLabel(modal.post.type, modal.post.storageType)}
-            </label>
-            <label className="status-form__option">
-              <input type="radio" name="nextStatus" checked={nextStatus === 'done'} onChange={() => setNextStatus('done')} />
-              찾기 완료
-            </label>
-          </fieldset>
-          <p className="status-form__note">
-            {nextStatus === 'done'
-              ? `'찾기 완료'로 바꾸면 홈·검색·지도에서 내려가요. 필요하면 다시 되돌릴 수 있어요.`
-              : modal.post.type === 'found'
-                ? `'${statusLabel(modal.post.type, modal.post.storageType)}'으로 바꾸면 홈·검색·지도에 다시 표시되고, 지금부터 30일 동안 게시돼요.`
-                : `'${statusLabel(modal.post.type, modal.post.storageType)}'으로 바꾸면 홈·검색·지도에 다시 표시돼요.`}
-          </p>
-        </Modal>
-      )}
-
-      {modal?.kind === 'reactivate' && (
-        <Modal title="게시물 재활성화" confirmLabel="재활성화" busy={busy} onConfirm={handleConfirm} onClose={closeModal}>
-          <p>
-            &lsquo;{modal.post.title}&rsquo; 게시물을 다시 게시할까요?
-            <br />
-            지금부터 30일 동안 홈·검색·지도에 표시돼요.
-          </p>
-        </Modal>
-      )}
-
-      {modal?.kind === 'delete' && (
-        <Modal
-          title="정말 이 게시물을 삭제하시겠습니까?"
-          confirmLabel="삭제하기"
-          danger
-          busy={busy}
-          onConfirm={handleConfirm}
-          onClose={closeModal}
-        >
-          <p>삭제된 게시물은 복구할 수 없습니다.</p>
-        </Modal>
-      )}
     </main>
   );
 }

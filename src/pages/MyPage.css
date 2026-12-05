@@ -250,97 +250,10 @@
   color: #9ca3af;
 }
 
-.my-post__actions {
-  display: flex;
+/* 버튼·상태 변경 팝업 모양은 components/PostOwnerActions.css (상세 페이지와 공통) */
+.my-post .my-post__actions {
   justify-content: flex-end;
-  gap: 8px;
   padding-top: 14px;
-}
-
-.my-post__button {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid transparent;
-  border-radius: 8px;
-}
-
-.my-post__button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.my-post__button--status {
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-}
-
-.my-post__button--status:hover:not(:disabled) {
-  background: #dbe5fc;
-}
-
-.my-post__button--edit {
-  color: #4b5563;
-  background: var(--color-white);
-  border-color: var(--color-border);
-}
-
-.my-post__button--edit:hover {
-  background: var(--color-gray);
-}
-
-.my-post__button--delete {
-  color: var(--color-danger, #ef4444);
-  background: #fef2f2;
-}
-
-.my-post__button--delete:hover {
-  background: #fee2e2;
-}
-
-/* ----- 상태 변경 팝업 ----- */
-.status-form__post {
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.status-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 0;
-  border: none;
-}
-
-.status-form__legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.status-form__option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.status-form__option input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-primary);
-}
-
-.status-form__note {
-  margin-top: 16px;
-  font-size: 12px;
 }
 
 /* ----- 반응형 ----- */

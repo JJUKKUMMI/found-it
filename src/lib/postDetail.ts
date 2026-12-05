@@ -27,6 +27,7 @@ export interface PostDetail {
   placeName: string | null;
   placeDetail: string | null;
   storageType: StorageType | null;
+  expiresAt: string | null; // Found 게시 기간 끝 (작성자 버튼의 만료 판단용)
 }
 
 interface PostRow {
@@ -47,6 +48,7 @@ interface PostRow {
   place_name: string | null;
   place_detail: string | null;
   storage_type: StorageType | null;
+  expires_at: string | null;
 }
 
 function toDetail(row: PostRow): PostDetail {
@@ -66,6 +68,7 @@ function toDetail(row: PostRow): PostDetail {
     placeName: row.place_name,
     placeDetail: row.place_detail,
     storageType: row.storage_type,
+    expiresAt: row.expires_at,
   };
 }
 
@@ -91,13 +94,14 @@ export async function fetchPostDetail(id: number): Promise<PostDetail | null> {
       placeName: null,
       placeDetail: p.place,
       storageType: p.type === 'found' ? 'keeping' : null,
+      expiresAt: null,
     };
   }
 
   const { data, error } = await supabase
     .from('posts')
     .select(
-      'id, author_id, type, status, title, item_name, category, category_etc, description, event_date, created_at, image_paths, lat, lng, place_name, place_detail, storage_type',
+      'id, author_id, type, status, title, item_name, category, category_etc, description, event_date, created_at, image_paths, lat, lng, place_name, place_detail, storage_type, expires_at',
     )
     .eq('id', id)
     .maybeSingle();
