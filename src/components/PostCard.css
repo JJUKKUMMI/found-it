@@ -56,6 +56,20 @@
 }
 
 .post-card__info {
+  display: flex;
+  min-width: 0;
   font-size: 12px;
   color: var(--color-text-sub);
+}
+
+.post-card__place {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.post-card__date {
+  flex-shrink: 0;
+  white-space: pre; /* 앞의 ' · ' 공백 유지 */
 }
