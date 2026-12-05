@@ -169,8 +169,10 @@ function SinglePopup({ post }: { post: Post }) {
       <Badge type={post.type} />
       <p className="map-popup__title">{post.title}</p>
       <div className="map-popup__footer">
-        <span>
-          {post.place} · {shortDate(post.date)}
+        {/* 장소가 길면 … 처리, 날짜는 항상 보이게 */}
+        <span className="map-popup__info">
+          <span className="map-popup__place">{post.place}</span>
+          <span className="map-popup__date"> · {shortDate(post.date)}</span>
         </span>
         <Link to={`/posts/${post.id}`} className="map-popup__link">
           상세보기
@@ -195,8 +197,9 @@ function ListPopup({ posts, maxHeight }: { posts: Post[]; maxHeight: number }) {
               <div className="map-popup__item-body">
                 <Badge type={p.type} />
                 <p className="map-popup__item-title">{p.title}</p>
-                <p className="map-popup__item-info">
-                  {p.place} · {shortDate(p.date)}
+                <p className="map-popup__item-info map-popup__info">
+                  <span className="map-popup__place">{p.place}</span>
+                  <span className="map-popup__date"> · {shortDate(p.date)}</span>
                 </p>
               </div>
             </Link>
